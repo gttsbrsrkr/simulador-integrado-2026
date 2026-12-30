@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f294a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Simulador" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>Simulador Integrado: Investimentos, Imóveis, Carreira FAB, Veículos, Conversões, TACF & Planejamento 2026</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f294a;
+      --primary-light: #1e40af;
+      --accent: #0284c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #09192f 0%, #0f294a 55%, #1d4ed8 100%);
+      color: #fff;
+      padding: 20px 16px 24px;
+      box-shadow: 0 4px 18px rgba(9, 25, 47, 0.25);
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 14px; }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { font-size: 0.86rem; color: #cbd5e1; margin-top: 4px; }
+
+    .badge-ref {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-install {
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .btn-install:hover { background: #059669; }
+    .btn-install.show { display: inline-flex; }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin: -16px auto 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tab-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(15, 41, 74, 0.28);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .field input.highlight-input { border-color: #0284c7; background: #f0f9ff; }
+    .small-hint { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Chips & Buttons */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .btn-chip {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-chip:hover { background: #cbd5e1; }
+    .btn-chip.active { background: var(--primary-light); color: #fff; }
+
+    .btn-action {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-action:hover { background: var(--primary-light); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #047857; }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* KPI Boxes */
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-card.winner { background: var(--success-bg); border: 1.5px solid #34d399; }
+    .kpi-card.primary-box { background: #eff6ff; border: 1.5px solid #93c5fd; }
+    .kpi-card.warn-box { background: var(--warning-bg); border: 1.5px solid #fcd34d; }
+    .kpi-card.danger-box { background: var(--danger-bg); border: 1.5px solid #fca5a5; }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.32rem; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Banner */
+    .verdict-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .verdict-banner.fail {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border-color: #ef4444;
+    }
+    .verdict-banner h3 { color: #065f46; font-size: 1.04rem; margin-bottom: 4px; }
+    .verdict-banner.fail h3 { color: #991b1b; }
+    .verdict-banner p { color: #047857; font-size: 0.88rem; }
+    .verdict-banner.fail p { color: #b91c1c; }
+
+    /* Progress Bar */
+    .prog-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; background: var(--primary-light); transition: width 0.25s ease; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 540px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pos { color: var(--success); font-weight: 700; }
+    .neg { color: var(--danger); font-weight: 700; }
+    .warn { color: var(--warning); font-weight: 700; }
+
+    /* Toggle Switch */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    /* SVG Chart */
+    .chart-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; }
+    .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; }
+
+    /* Custom Allowance & Budget Items */
+    .custom-item {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .custom-item.simple-item {
+      grid-template-columns: 2fr 1fr auto;
+    }
+    .custom-item.extra-item {
+      grid-template-columns: 2fr 1.1fr 1fr 0.85fr auto;
+    }
+    .custom-item.expense-item {
+      grid-template-columns: 1.8fr 1fr auto;
+      gap: 8px;
+    }
+    .expense-item-dates {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 0.7fr auto 1fr 0.7fr auto;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .expense-item-dates .date-sep {
+      text-align: center;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    .extra-pill {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+    .count-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .month-year-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .year-inline-input {
+      width: 90px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #f0f9ff;
+    }
+    .custom-item input, .custom-item select {
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .installment-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .note-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px dashed #cbd5e1;
+      margin: 14px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Responsive Mobile */
+    @media (max-width: 1120px) {
+      .tabs-bar { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .tabs-bar { grid-template-columns: 1fr; margin-top: 12px; }
+      .tab-btn { padding: 12px; font-size: 0.9rem; }
+      .field input, .field select, .custom-item input, .custom-item select { font-size: 16px; }
+      .custom-item, .custom-item.simple-item, .custom-item.extra-item, .custom-item.expense-item { grid-template-columns: 1fr; }
+      .expense-item-dates { grid-template-columns: 1fr 1fr; }
+      .expense-item-dates .date-sep { grid-column: 1 / -1; text-align: left; }
+      .expense-item-dates .count-pill { grid-column: 1 / -1; }
+      header h1 { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-top">
+      <div>
+        <h1>Simulador Integrado: Investimentos, Imóveis, Carreira FAB, Veículos, Conversões, TACF & Planejamento</h1>
+        <p>Planejamento financeiro completo, orçamento mensal de janeiro a dezembro, utilitários e avaliação física militar (NSCA 54-3/2026).</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btnInstallApp" class="btn-install" onclick="installPwaApp()">Instalar App</button>
+        <span class="badge-ref">Base: Dezembro / 2026</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Navigation Tabs -->
+  <nav class="tabs-bar" id="tabsBar">
+    <button type="button" class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1')">1. Investimentos</button>
+    <button type="button" class="tab-btn" data-tab="tab2" onclick="switchTab('tab2')">2. Financiamento</button>
+    <button type="button" class="tab-btn" data-tab="tab3" onclick="switchTab('tab3')">3. Salário FAB</button>
+    <button type="button" class="tab-btn" data-tab="tab4" onclick="switchTab('tab4')">4. Veículo</button>
+    <button type="button" class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Conversões</button>
+    <button type="button" class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. TACF 2026</button>
+    <button type="button" class="tab-btn" data-tab="tab7" onclick="switchTab('tab7')">7. Dinheiro Livre</button>
+  </nav>
+
+  <!-- ==================== TAB 1: INVESTIMENTOS ==================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Parâmetros do Aporte e Índices Econômicos (Editáveis)</span>
+        <button type="button" class="btn-chip" onclick="resetTab1Rates()">Restaurar Taxas Nov/2026</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="invFreq">Frequência do Aporte</label>
+          <select id="invFreq" onchange="calcTab1()">
+            <option value="monthly" selected>Aporte Mensal Recorrente</option>
+            <option value="single">Aporte Único (Lump Sum)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="invAmount" id="invAmountLabel">Valor do Aporte Mensal (R$)</label>
+          <input type="number" id="invAmount" value="1500" min="0" step="50" oninput="calcTab1()" />
+        </div>
+        <div class="field" id="invInitialWrap">
+          <label for="invInitial">Aporte Inicial Opcional (R$)</label>
+          <input type="number" id="invInitial" value="10000" min="0" step="500" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="invMonths">Prazo da Aplicação (Meses)</label>
+          <input type="number" id="invMonths" value="60" min="1" max="480" step="1" oninput="calcTab1()" />
+          <div class="chip-row">
+            <button type="button" class="btn-chip" onclick="setInvMonths(6)">6m</button>
+            <button type="button" class="btn-chip" onclick="setInvMonths(12)">1a</button>
+            <button type="button" class="btn-chip" onclick="setInvMonths(24)">2a</button>
+            <button type="button" class="btn-chip" onclick="setInvMonths(36)">3a</button>
+            <button type="button" class="btn-chip" onclick="setInvMonths(60)">5a</button>
+            <button type="button" class="btn-chip" onclick="setInvMonths(120)">10a</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="rateSelic">Taxa Selic (% a.a.)</label>
+          <input type="number" id="rateSelic" class="highlight-input" value="13.25" step="0.05" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="rateCDI">Taxa CDI (% a.a.)</label>
+          <input type="number" id="rateCDI" class="highlight-input" value="13.15" step="0.05" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="rateIPCA">IPCA Esperado (% a.a.)</label>
+          <input type="number" id="rateIPCA" class="highlight-input" value="4.50" step="0.05" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="rateTR">TR (% a.m.)</label>
+          <input type="number" id="rateTR" value="0.10" step="0.01" oninput="calcTab1()" />
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="prodCdb1">CDB Padrão (% do CDI)</label>
+          <input type="number" id="prodCdb1" value="100" step="1" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="prodCdb2">CDB Promo (% do CDI)</label>
+          <input type="number" id="prodCdb2" value="110" step="1" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="prodLci">LCI / LCA (% do CDI — Isento IR)</label>
+          <input type="number" id="prodLci" value="90" step="1" oninput="calcTab1()" />
+        </div>
+        <div class="field">
+          <label for="prodIpcaReal">Tesouro IPCA+ (Juro Real % a.a.)</label>
+          <input type="number" id="prodIpcaReal" value="6.50" step="0.05" oninput="calcTab1()" />
+        </div>
+      </div>
+      <div class="note-box">
+        <strong>Regras aplicadas:</strong> IR regressivo automático conforme prazo (até 180d: 22,5% | 181–360d: 20% | 361–720d: 17,5% | acima de 720d: 15%). Poupança pela regra vigente (Selic &gt; 8,5% → 0,5% a.m. + TR; caso contrário 70% da Selic + TR). Tesouro Direto considera custódia B3 de 0,20% a.a. (Selic isento até R$ 10.000).
+      </div>
+    </div>
+
+    <div id="invVerdict" class="verdict-banner">
+      <div>
+        <h3 id="invVerdictTitle">Calculando melhor investimento...</h3>
+        <p id="invVerdictSub">—</p>
+      </div>
+      <button type="button" class="btn-action btn-success" onclick="sendInvToBudget()">Usar aporte no Dinheiro Livre</button>
+    </div>
+
+    <div class="grid-4" id="invKpis"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Comparativo de Rentabilidade Líquida</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th class="num">Total Investido</th>
+              <th class="num">Valor Bruto</th>
+              <th class="num">IR / Taxas</th>
+              <th class="num">Valor Líquido</th>
+              <th class="num">Lucro Líquido</th>
+              <th class="num">Ganho Real (vs IPCA)</th>
+            </tr>
+          </thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-box">
+        <div class="legend-row" id="invChartLegend"></div>
+        <svg id="invChart" viewBox="0 0 860 270" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: FINANCIAMENTO ==================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Parâmetros do Financiamento Imobiliário (SAC vs Price vs Alugar)</div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="finValor">Valor do Imóvel (R$)</label>
+          <input type="number" id="finValor" value="400000" min="10000" step="5000" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finEntrada">Entrada (R$)</label>
+          <input type="number" id="finEntrada" value="80000" min="0" step="5000" oninput="calcTab2()" />
+          <div class="chip-row">
+            <button type="button" class="btn-chip" onclick="setFinEntradaPct(0.1)">10%</button>
+            <button type="button" class="btn-chip" onclick="setFinEntradaPct(0.2)">20%</button>
+            <button type="button" class="btn-chip" onclick="setFinEntradaPct(0.3)">30%</button>
+            <button type="button" class="btn-chip" onclick="setFinEntradaPct(0.5)">50%</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="finTaxa">Taxa de Juros (% a.a.)</label>
+          <input type="number" id="finTaxa" class="highlight-input" value="10.49" step="0.05" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finPrazo">Prazo (Meses)</label>
+          <input type="number" id="finPrazo" value="360" min="12" max="420" step="12" oninput="calcTab2()" />
+          <div class="chip-row">
+            <button type="button" class="btn-chip" onclick="setFinPrazo(120)">10a</button>
+            <button type="button" class="btn-chip" onclick="setFinPrazo(240)">20a</button>
+            <button type="button" class="btn-chip" onclick="setFinPrazo(360)">30a</button>
+            <button type="button" class="btn-chip" onclick="setFinPrazo(420)">35a</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="finSeguros">Seguros + Taxa Adm (R$/mês)</label>
+          <input type="number" id="finSeguros" value="120" min="0" step="10" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finExtra">Amortização Extra Mensal (R$)</label>
+          <input type="number" id="finExtra" value="0" min="0" step="100" oninput="calcTab2()" />
+          <span class="small-hint">Reduz diretamente o saldo devedor (prazo menor).</span>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="finAluguel">Aluguel Equivalente (R$/mês)</label>
+          <input type="number" id="finAluguel" value="1900" min="0" step="50" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finReajAluguel">Reajuste Anual Aluguel (% a.a.)</label>
+          <input type="number" id="finReajAluguel" value="4.50" step="0.1" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finValorizacao">Valorização do Imóvel (% a.a.)</label>
+          <input type="number" id="finValorizacao" value="5.00" step="0.1" oninput="calcTab2()" />
+        </div>
+        <div class="field">
+          <label for="finRentCarteira">Rendimento Líq. Investindo (% a.a.)</label>
+          <input type="number" id="finRentCarteira" value="10.80" step="0.1" oninput="calcTab2()" />
+        </div>
+      </div>
+    </div>
+
+    <div id="finVerdict" class="verdict-banner">
+      <div>
+        <h3 id="finVerdictTitle">—</h3>
+        <p id="finVerdictSub">—</p>
+      </div>
+    </div>
+
+    <div class="grid-3" id="finKpis"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Evolução do Saldo Devedor (SAC vs Price)</div>
+      <div class="chart-box">
+        <div class="legend-row">
+          <span><span class="dot" style="background:#0f294a;"></span>Saldo SAC</span>
+          <span><span class="dot" style="background:#d97706;"></span>Saldo Price</span>
+        </div>
+        <svg id="finChart" viewBox="0 0 860 250" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+
+      <div class="card-title" style="margin-top:16px;">
+        <span>Resumo Anual das Parcelas (SAC vs Price)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ano</th>
+              <th class="num">Parcela SAC (Mês)</th>
+              <th class="num">Saldo SAC</th>
+              <th class="num">Parcela Price (Mês)</th>
+              <th class="num">Saldo Price</th>
+            </tr>
+          </thead>
+          <tbody id="finTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: SALÁRIO FAB ==================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Carreira Militar FAB — Referência MP 1.293/2025 (abr/2025 + jan/2026)</span>
+        <button type="button" class="btn-action btn-success" onclick="sendFabToBudget()">Enviar Líquido → Dinheiro Livre</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fabRank">Posto / Graduação</label>
+          <select id="fabRank" onchange="onFabRankChange()"></select>
+        </div>
+        <div class="field">
+          <label for="fabSoldo">Soldo Base (R$) — Editável</label>
+          <input type="number" id="fabSoldo" class="highlight-input" step="10" oninput="calcTab3()" />
+          <span class="small-hint">Pré-preenchido com Lei 13.954/19 × 1,045 × 1,045.</span>
+        </div>
+        <div class="field">
+          <label for="fabHab">Adic. Habilitação (%)</label>
+          <select id="fabHab" onchange="calcTab3()">
+            <option value="0">0% — Sem curso</option>
+            <option value="12">12% — Formação</option>
+            <option value="27">27% — Especialização</option>
+            <option value="45">45% — Aperfeiçoamento</option>
+            <option value="68" selected>68% — Altos Estudos II</option>
+            <option value="73">73% — Altos Estudos I</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fabMilitar">Adic. Militar (%)</label>
+          <input type="number" id="fabMilitar" value="19" min="0" max="40" step="1" oninput="calcTab3()" />
+        </div>
+        <div class="field">
+          <label for="fabDisp">Adic. Disponibilidade (%)</label>
+          <input type="number" id="fabDisp" value="12" min="0" max="50" step="1" oninput="calcTab3()" />
+        </div>
+        <div class="field">
+          <label for="fabTempo">Tempo de Serviço (%)</label>
+          <input type="number" id="fabTempo" value="0" min="0" max="35" step="1" oninput="calcTab3()" />
+          <span class="small-hint">Quinquênios congelados até dez/2000.</span>
+        </div>
+        <div class="field">
+          <label for="fabCompOrg">Compensação Orgânica (%)</label>
+          <select id="fabCompOrg" onchange="calcTab3()">
+            <option value="0" selected>0% — Não aplicável</option>
+            <option value="10">10% — Atividade especial</option>
+            <option value="20">20% — Voo / Pqdt / Controle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fabLocEsp">Localidade Especial (%)</label>
+          <select id="fabLocEsp" onchange="calcTab3()">
+            <option value="0" selected>0% — Geral</option>
+            <option value="20">20% — Guarnição Especial</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fabFunsaPct">FUNSA / Saúde (% sobre Soldo)</label>
+          <input type="number" id="fabFunsaPct" value="3.0" min="0" max="10" step="0.1" oninput="calcTab3()" />
+        </div>
+        <div class="field">
+          <label for="fabPensaoPct">Pensão Militar (% sobre Bruto)</label>
+          <input type="number" id="fabPensaoPct" value="10.5" min="0" max="20" step="0.1" oninput="calcTab3()" />
+        </div>
+        <div class="field">
+          <label for="fabDeps">Dependentes (IRRF)</label>
+          <input type="number" id="fabDeps" value="0" min="0" max="15" step="1" oninput="calcTab3()" />
+        </div>
+        <div class="field">
+          <label for="fabOutrosDesc">Outros Descontos / Consignados (R$)</label>
+          <input type="number" id="fabOutrosDesc" value="0" min="0" step="50" oninput="calcTab3()" />
+        </div>
+      </div>
+
+      <div class="note-box">
+        Os valores de soldo seguem a projeção da <strong>MP 1.293/2025</strong> (reajuste de 4,5% em abr/2025 + 4,5% em jan/2026). Caso seu contracheque tenha alguma diferença de centavos ou adicional específico, basta editar o campo Soldo ou adicionar itens abaixo.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Adicionais ou Descontos Personalizados</span>
+        <button type="button" class="btn-action" onclick="addFabCustomItem()">+ Adicionar Item</button>
+      </div>
+      <div id="fabCustomList"></div>
+    </div>
+
+    <div class="grid-4" id="fabKpis"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Detalhamento do Contracheque</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rubrica</th>
+              <th>Tipo</th>
+              <th class="num">Percentual / Ref.</th>
+              <th class="num">Valor (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="fabTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: VEÍCULO ==================== -->
+  <section id="tab4" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Comparador Flex (Etanol vs Gasolina)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="vehGasPreco">Preço Gasolina (R$/L)</label>
+            <input type="number" id="vehGasPreco" value="6.19" min="0" step="0.01" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehEtaPreco">Preço Etanol (R$/L)</label>
+            <input type="number" id="vehEtaPreco" value="4.19" min="0" step="0.01" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehGasKm">Consumo Gasolina (km/L)</label>
+            <input type="number" id="vehGasKm" value="12.5" min="1" step="0.1" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehEtaKm">Consumo Etanol (km/L)</label>
+            <input type="number" id="vehEtaKm" value="8.9" min="1" step="0.1" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehKmMes">Distância Mensal (km)</label>
+            <input type="number" id="vehKmMes" value="1200" min="0" step="50" oninput="calcTab4()" />
+          </div>
+        </div>
+        <div id="vehFuelVerdict" class="verdict-banner" style="margin-top:14px;margin-bottom:0;">
+          <div>
+            <h3 id="vehFuelTitle">—</h3>
+            <p id="vehFuelSub">—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Custo Mensal de Propriedade (TCO)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="vehValor">Valor do Veículo / FIPE (R$)</label>
+            <input type="number" id="vehValor" value="95000" min="0" step="1000" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehIpvaPct">Alíquota IPVA (% a.a.)</label>
+            <input type="number" id="vehIpvaPct" value="3.5" min="0" max="6" step="0.1" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehSeguroAno">Seguro Anual (R$)</label>
+            <input type="number" id="vehSeguroAno" value="3200" min="0" step="100" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehLicencAno">Licenciamento / Taxas (R$/ano)</label>
+            <input type="number" id="vehLicencAno" value="180" min="0" step="10" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehManutMes">Manutenção / Revisões (R$/mês)</label>
+            <input type="number" id="vehManutMes" value="250" min="0" step="20" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehDeprecPct">Depreciação Estimada (% a.a.)</label>
+            <input type="number" id="vehDeprecPct" value="8.0" min="0" max="30" step="0.5" oninput="calcTab4()" />
+          </div>
+          <div class="field">
+            <label for="vehExtrasMes">Estac. / Pedágio / Lavagem (R$/mês)</label>
+            <input type="number" id="vehExtrasMes" value="150" min="0" step="20" oninput="calcTab4()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" id="vehKpis"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Financiar vs Comprar à Vista (Investindo a Diferença)</div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="vehFinEnt">Entrada (R$)</label>
+          <input type="number" id="vehFinEnt" value="30000" min="0" step="1000" oninput="calcTab4()" />
+        </div>
+        <div class="field">
+          <label for="vehFinTaxa">Taxa Financiamento (% a.m.)</label>
+          <input type="number" id="vehFinTaxa" value="1.69" min="0" step="0.05" oninput="calcTab4()" />
+        </div>
+        <div class="field">
+          <label for="vehFinPrazo">Prazo (Meses)</label>
+          <input type="number" id="vehFinPrazo" value="48" min="6" max="84" step="6" oninput="calcTab4()" />
+        </div>
+        <div class="field">
+          <label for="vehAltRent">Rendimento Líq. Alternativo (% a.a.)</label>
+          <input type="number" id="vehAltRent" value="10.8" min="0" step="0.1" oninput="calcTab4()" />
+        </div>
+      </div>
+      <div class="grid-3" id="vehFinKpis" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: CONVERSÕES ==================== -->
+  <section id="tab5" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Conversor de Taxas de Juros (Compostos)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="convTaxaVal">Taxa (%)</label>
+            <input type="number" id="convTaxaVal" value="13.15" step="0.01" oninput="calcTab5Rates()" />
+          </div>
+          <div class="field">
+            <label for="convTaxaBase">Período de Origem</label>
+            <select id="convTaxaBase" onchange="calcTab5Rates()">
+              <option value="aa" selected>% ao ano (a.a.)</option>
+              <option value="am">% ao mês (a.m.)</option>
+              <option value="ad">% ao dia útil (252 d.u./ano)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3" id="convRateResults" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Conversor de Moedas (Cotações Editáveis)</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="convCurVal">Valor</label>
+            <input type="number" id="convCurVal" value="1000" step="10" oninput="calcTab5Currency()" />
+          </div>
+          <div class="field">
+            <label for="convCurFrom">De</label>
+            <select id="convCurFrom" onchange="calcTab5Currency()">
+              <option value="BRL" selected>BRL — Real</option>
+              <option value="USD">USD — Dólar</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="GBP">GBP — Libra</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="convUsdRate">Cotação USD (R$)</label>
+            <input type="number" id="convUsdRate" value="5.75" step="0.01" oninput="calcTab5Currency()" />
+          </div>
+          <div class="field">
+            <label for="convEurRate">Cotação EUR (R$)</label>
+            <input type="number" id="convEurRate" value="6.20" step="0.01" oninput="calcTab5Currency()" />
+          </div>
+          <div class="field">
+            <label for="convGbpRate">Cotação GBP (R$)</label>
+            <input type="number" id="convGbpRate" value="7.30" step="0.01" oninput="calcTab5Currency()" />
+          </div>
+          <div class="field">
+            <label for="convIof">IOF Câmbio (%)</label>
+            <input type="number" id="convIof" value="0" step="0.1" oninput="calcTab5Currency()" />
+          </div>
+        </div>
+        <div class="grid-4" id="convCurResults" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Consumo, Distância e Velocidade</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="convKmL">Consumo (km/L)</label>
+            <input type="number" id="convKmL" value="12" step="0.1" oninput="calcTab5Units()" />
+            <span class="small-hint" id="outL100">—</span>
+          </div>
+          <div class="field">
+            <label for="convKm">Distância (km)</label>
+            <input type="number" id="convKm" value="100" step="1" oninput="calcTab5Units()" />
+            <span class="small-hint" id="outDist">—</span>
+          </div>
+          <div class="field">
+            <label for="convKmh">Velocidade (km/h)</label>
+            <input type="number" id="convKmh" value="100" step="1" oninput="calcTab5Units()" />
+            <span class="small-hint" id="outVel">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Regra de Três & Variação Percentual</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="r3A">Valor A (Inicial)</label>
+            <input type="number" id="r3A" value="100" step="any" oninput="calcTab5Percent()" />
+          </div>
+          <div class="field">
+            <label for="r3B">Valor B (Final / Ref.)</label>
+            <input type="number" id="r3B" value="125" step="any" oninput="calcTab5Percent()" />
+          </div>
+          <div class="field">
+            <label for="r3C">Valor C (Regra de 3)</label>
+            <input type="number" id="r3C" value="40" step="any" oninput="calcTab5Percent()" />
+          </div>
+        </div>
+        <div class="grid-2" id="convPctResults" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: TACF 2026 ==================== -->
+  <section id="tab6" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>TACF 2026 — Teste de Avaliação do Condicionamento Físico (NSCA 54-3/2026)</span>
+        <button type="button" class="btn-action" onclick="saveTacfHistory()">Salvar Resultado no Histórico</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="tacfSex">Sexo</label>
+          <select id="tacfSex" onchange="calcTab6()">
+            <option value="M" selected>Masculino</option>
+            <option value="F">Feminino</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tacfAge">Idade (anos)</label>
+          <input type="number" id="tacfAge" value="28" min="17" max="65" step="1" oninput="calcTab6()" />
+          <span class="small-hint" id="tacfBracketLabel">Faixa: 26–29 anos</span>
+        </div>
+        <div class="field">
+          <label for="tacfRun">Corrida 12 min (metros)</label>
+          <input type="number" id="tacfRun" class="highlight-input" value="2400" min="0" max="5000" step="50" oninput="calcTab6()" />
+        </div>
+        <div class="field">
+          <label for="tacfPush">Flexão de Braço (reps)</label>
+          <input type="number" id="tacfPush" class="highlight-input" value="32" min="0" max="120" step="1" oninput="calcTab6()" />
+        </div>
+        <div class="field">
+          <label for="tacfSit">Abdominal / Flexão Tronco (reps)</label>
+          <input type="number" id="tacfSit" class="highlight-input" value="40" min="0" max="120" step="1" oninput="calcTab6()" />
+        </div>
+      </div>
+
+      <div class="note-box">
+        Referência baseada no padrão clássico FAB (Corrida 12 min, Flexão de Braço e Abdominal) por sexo e faixa etária. Os limites mínimos exibidos abaixo são de referência e podem ser conferidos diretamente com o anexo vigente da <strong>NSCA 54-3/2026</strong>.
+      </div>
+    </div>
+
+    <div id="tacfVerdict" class="verdict-banner">
+      <div>
+        <h3 id="tacfVerdictTitle">—</h3>
+        <p id="tacfVerdictSub">—</p>
+      </div>
+      <div style="text-align:right;">
+        <div class="kpi-label">Conceito Geral</div>
+        <div id="tacfConceitoBadge" style="font-size:1.5rem;font-weight:900;">—</div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="tacfCards"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">Tabela de Referência para sua Faixa Etária & Sexo</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prova</th>
+              <th class="num">I (&lt; 40 pts)</th>
+              <th class="num">R (Mín. 40 pts)</th>
+              <th class="num">B (60 pts)</th>
+              <th class="num">MB (80 pts)</th>
+              <th class="num">E (100 pts)</th>
+            </tr>
+          </thead>
+          <tbody id="tacfRefTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Histórico Local de Simulações TACF</span>
+        <button type="button" class="btn-chip" onclick="clearTacfHistory()">Limpar Histórico</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Perfil</th>
+              <th class="num">Corrida</th>
+              <th class="num">Flexão</th>
+              <th class="num">Abdominal</th>
+              <th class="num">Grau</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody id="tacfHistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 7: DINHEIRO LIVRE ==================== -->
+  <section id="tab7" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span id="budTitleYear">Planejamento Mensal 2026 (Janeiro a Dezembro)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-chip" onclick="shiftBudgetYear(-1)" title="Ano anterior">◀</button>
+          <input type="number" id="budAno" class="year-inline-input" value="2026" min="2020" max="2099" step="1" onchange="onBudgetYearChange()" oninput="onBudgetYearChange()" aria-label="Ano do planejamento" />
+          <button type="button" class="btn-chip" onclick="shiftBudgetYear(1)" title="Próximo ano">▶</button>
+          <button type="button" class="btn-chip" onclick="exportBudgetJson()">Exportar JSON</button>
+          <button type="button" class="btn-chip" onclick="triggerImportJson()">Importar JSON</button>
+          <button type="button" class="btn-chip" onclick="resetBudgetDefaults()">Restaurar Padrão</button>
+          <input type="file" id="importJsonFile" accept=".json" style="display:none;" onchange="importBudgetJson(event)" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="budRenda">Receita Mensal Fixa (R$)</label>
+          <input type="number" id="budRenda" class="highlight-input" value="7500" min="0" step="100" oninput="saveAndCalcTab7()" />
+          <span class="small-hint">Valor disponível fixo em todos os meses do ano.</span>
+        </div>
+        <div class="field">
+          <label for="bud13Valor">13º Salário Líquido (R$)</label>
+          <input type="number" id="bud13Valor" value="7500" min="0" step="100" oninput="saveAndCalcTab7()" />
+          <span class="small-hint">Opcional (selecione "Não incluir" se não usar).</span>
+        </div>
+        <div class="field">
+          <label for="bud13Mes">Mês do 13º Salário</label>
+          <select id="bud13Mes" onchange="saveAndCalcTab7()">
+            <option value="0">Não incluir</option>
+            <option value="6">Junho (50%) + Novembro (50%)</option>
+            <option value="11" selected>Novembro (100%)</option>
+            <option value="12">Dezembro (100%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="budMetaInv">Meta de Investimento (R$/mês)</label>
+          <input type="number" id="budMetaInv" value="1500" min="0" step="50" oninput="saveAndCalcTab7()" />
+          <span class="small-hint">Descontado mensalmente antes do valor disponível.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Receitas Extras (Mês Específico)</span>
+        <button type="button" class="btn-action btn-success" onclick="addExtraIncome()">+ Receita Extra</button>
+      </div>
+      <div id="budExtraList"></div>
+      <span class="small-hint">Ex.: férias, bônus, restituição, venda ou renda extra pontual em um mês/ano específico.</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Despesas Fixas Recorrentes</span>
+          <button type="button" class="btn-action" onclick="addFixedExpense()">+ Fixa</button>
+        </div>
+        <div id="budFixedList"></div>
+        <span class="small-hint">Cobrada todos os meses do ano (ex.: aluguel, mercado, internet).</span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Despesas com Prazo / Cartão de Crédito</span>
+          <button type="button" class="btn-action" onclick="addInstallment()">+ Despesa</button>
+        </div>
+        <div id="budInstList"></div>
+        <span class="small-hint">Defina o mês/ano de início e até qual mês/ano a despesa se encerra (ex.: fatura parcelada, IPVA, seguro). Despesas que atravessam a virada do ano aparecem automaticamente ao mudar o ano.</span>
+      </div>
+    </div>
+
+    <div class="grid-4" id="budKpis"></div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title">
+        <span id="budChartTitle">Disponível no Mês — Janeiro a Dezembro de 2026</span>
+      </div>
+      <div class="chart-box">
+        <div class="legend-row">
+          <span><span class="dot" style="background:#059669;"></span>Mês Positivo</span>
+          <span><span class="dot" style="background:#dc2626;"></span>Mês Negativo</span>
+        </div>
+        <svg id="budChart" viewBox="0 0 860 220" style="width:100%;height:auto;display:block;"></svg>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th class="num">Receita</th>
+              <th class="num">Fixas</th>
+              <th class="num">Cartão / Prazo</th>
+              <th class="num">Investimento</th>
+              <th class="num">Disponível</th>
+              <th>Detalhes do Mês</th>
+            </tr>
+          </thead>
+          <tbody id="budTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==================== HELPERS ==================== */
+const fmtBRL = (v) => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtPct = (v, d = 2) => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+const fmtNum = (v, d = 2) => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const $ = (id) => document.getElementById(id);
+const val = (id) => parseFloat($(id).value) || 0;
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+  localStorage.setItem('sim2026_activeTab', tabId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==================== TAB 1: INVESTIMENTOS ==================== */
+function getIRRate(months) {
+  const days = months * 30.4375;
+  if (days <= 180) return 0.225;
+  if (days <= 360) return 0.20;
+  if (days <= 720) return 0.175;
+  return 0.15;
+}
+
+function annualToMonthly(pctAA) {
+  return Math.pow(1 + pctAA / 100, 1 / 12) - 1;
+}
+
+function simulateCompound(initial, monthly, months, monthlyRate) {
+  let balance = initial;
+  const series = [balance];
+  for (let m = 1; m <= months; m++) {
+    balance = balance * (1 + monthlyRate) + monthly;
+    series.push(balance);
+  }
+  return { gross: balance, series };
+}
+
+function setInvMonths(m) {
+  $('invMonths').value = m;
+  calcTab1();
+}
+
+function resetTab1Rates() {
+  $('rateSelic').value = 13.25;
+  $('rateCDI').value = 13.15;
+  $('rateIPCA').value = 4.50;
+  $('rateTR').value = 0.10;
+  $('prodCdb1').value = 100;
+  $('prodCdb2').value = 110;
+  $('prodLci').value = 90;
+  $('prodIpcaReal').value = 6.50;
+  calcTab1();
+  showToast('Taxas restauradas para referência Nov/2026.');
+}
+
+function calcTab1() {
+  const freq = $('invFreq').value;
+  $('invAmountLabel').textContent = freq === 'monthly' ? 'Valor do Aporte Mensal (R$)' : 'Valor do Aporte Único (R$)';
+  $('invInitialWrap').style.display = freq === 'monthly' ? 'flex' : 'none';
+
+  const amount = Math.max(0, val('invAmount'));
+  const initial = freq === 'monthly' ? Math.max(0, val('invInitial')) : amount;
+  const monthly = freq === 'monthly' ? amount : 0;
+  const months = Math.max(1, Math.min(480, Math.round(val('invMonths') || 1)));
+
+  const selicAA = Math.max(0, val('rateSelic'));
+  const cdiAA = Math.max(0, val('rateCDI'));
+  const ipcaAA = Math.max(0, val('rateIPCA'));
+  const trAM = Math.max(0, val('rateTR')) / 100;
+
+  const cdb1Pct = Math.max(0, val('prodCdb1')) / 100;
+  const cdb2Pct = Math.max(0, val('prodCdb2')) / 100;
+  const lciPct = Math.max(0, val('prodLci')) / 100;
+  const ipcaRealAA = val('prodIpcaReal');
+
+  const totalInvested = initial + monthly * months;
+  const irRate = getIRRate(months);
+  const ipcaFactor = Math.pow(1 + ipcaAA / 100, months / 12);
+
+  // Poupança monthly rate
+  const poupAM = (selicAA > 8.5 ? 0.005 : annualToMonthly(selicAA * 0.7)) + trAM;
+
+  // Tesouro Selic custody (0.20% a.a. on excess above R$ 10k approx)
+  const selicEffAA = selicAA;
+  const ipcaPlusAA = ((1 + ipcaAA / 100) * (1 + ipcaRealAA / 100) - 1) * 100;
+
+  const products = [
+    { key: 'cdb1', name: `CDB ${fmtNum(cdb1Pct * 100, 0)}% CDI`, color: '#1e40af', rateAM: annualToMonthly(cdiAA * cdb1Pct), taxIR: true, custody: 0 },
+    { key: 'cdb2', name: `CDB Promo ${fmtNum(cdb2Pct * 100, 0)}% CDI`, color: '#059669', rateAM: annualToMonthly(cdiAA * cdb2Pct), taxIR: true, custody: 0 },
+    { key: 'lci', name: `LCI/LCA ${fmtNum(lciPct * 100, 0)}% CDI (Isento)`, color: '#0284c7', rateAM: annualToMonthly(cdiAA * lciPct), taxIR: false, custody: 0 },
+    { key: 'selic', name: 'Tesouro Selic', color: '#7c3aed', rateAM: annualToMonthly(selicEffAA), taxIR: true, custody: 0.002, exempt10k: true },
+    { key: 'ipca', name: `Tesouro IPCA+ ${fmtNum(ipcaRealAA, 2)}%`, color: '#d97706', rateAM: annualToMonthly(ipcaPlusAA), taxIR: true, custody: 0.002, exempt10k: false },
+    { key: 'poup', name: 'Poupança (Isenta)', color: '#64748b', rateAM: poupAM, taxIR: false, custody: 0 }
+  ];
+
+  const results = products.map(p => {
+    const sim = simulateCompound(initial, monthly, months, p.rateAM);
+    const grossProfit = Math.max(0, sim.gross - totalInvested);
+    let custodyFee = 0;
+    if (p.custody > 0) {
+      const avgBal = (initial + sim.gross) / 2;
+      const taxableBal = p.exempt10k ? Math.max(0, avgBal - 10000) : avgBal;
+      custodyFee = taxableBal * p.custody * (months / 12);
+    }
+    const taxableProfit = Math.max(0, grossProfit - custodyFee);
+    const ir = p.taxIR ? taxableProfit * irRate : 0;
+    const fees = ir + custodyFee;
+    const net = sim.gross - fees;
+    const netProfit = net - totalInvested;
+    const realNet = net / ipcaFactor;
+    const realGain = realNet - totalInvested;
+    const netSeries = sim.series.map((b, i) => {
+      const invSoFar = initial + monthly * i;
+      const pSoFar = Math.max(0, b - invSoFar);
+      const irSoFar = p.taxIR ? pSoFar * getIRRate(Math.max(1, i)) : 0;
+      return b - irSoFar;
+    });
+    return { ...p, gross: sim.gross, fees, ir, custodyFee, net, netProfit, realGain, netSeries };
+  });
+
+  const sorted = [...results].sort((a, b) => b.net - a.net);
+  const winner = sorted[0];
+  const poup = results.find(r => r.key === 'poup');
+  const diffVsPoup = winner.net - poup.net;
+
+  $('invVerdictTitle').textContent = `Melhor opção: ${winner.name} (${fmtBRL(winner.net)} líquidos)`;
+  $('invVerdictSub').textContent = `IR regressivo considerado: ${fmtPct(irRate * 100, 1)} | Diferença positiva de ${fmtBRL(diffVsPoup)} acima da Poupança no prazo de ${months} meses.`;
+
+  $('invKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Total Investido</div>
+      <div class="kpi-value">${fmtBRL(totalInvested)}</div>
+      <div class="kpi-sub">${months} meses (${fmtNum(months / 12, 1)} anos)</div>
+    </div>
+    <div class="kpi-card winner">
+      <div class="kpi-label">Melhor Resultado Líquido</div>
+      <div class="kpi-value">${fmtBRL(winner.net)}</div>
+      <div class="kpi-sub">${winner.name}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Lucro Líquido (Vencedor)</div>
+      <div class="kpi-value pos">${fmtBRL(winner.netProfit)}</div>
+      <div class="kpi-sub">Alíquota IR: ${fmtPct(irRate * 100, 1)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Vantagem sobre Poupança</div>
+      <div class="kpi-value pos">+${fmtBRL(diffVsPoup)}</div>
+      <div class="kpi-sub">Poupança: ${fmtBRL(poup.net)}</div>
+    </div>
+  `;
+
+  $('invTableBody').innerHTML = results.map(r => {
+    const isWin = r.key === winner.key;
+    return `
+      <tr style="${isWin ? 'background:#ecfdf5;' : ''}">
+        <td><strong>${r.name}</strong> ${isWin ? '<span class="installment-pill" style="background:#d1fae5;color:#065f46;border-color:#6ee7b7;">Vencedor</span>' : ''}</td>
+        <td class="num">${fmtBRL(totalInvested)}</td>
+        <td class="num">${fmtBRL(r.gross)}</td>
+        <td class="num neg">-${fmtBRL(r.fees)}</td>
+        <td class="num"><strong>${fmtBRL(r.net)}</strong></td>
+        <td class="num pos">${fmtBRL(r.netProfit)}</td>
+        <td class="num ${r.realGain >= 0 ? 'pos' : 'neg'}">${fmtBRL(r.realGain)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  drawLineChart('invChart', 'invChartLegend', months, results.filter(r => ['cdb2', 'lci', 'ipca', 'poup'].includes(r.key)).map(r => ({
+    label: r.name, color: r.color, data: r.netSeries
+  })));
+}
+
+function drawLineChart(svgId, legendId, months, datasets) {
+  if (legendId) {
+    $(legendId).innerHTML = datasets.map(d => `<span><span class="dot" style="background:${d.color};"></span>${d.label}</span>`).join('');
+  }
+  const svg = $(svgId);
+  const W = 860, H = parseInt(svg.getAttribute('viewBox').split(' ')[3], 10) || 260;
+  const padL = 78, padR = 20, padT = 16, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const allVals = datasets.flatMap(d => d.data);
+  const maxV = Math.max(1, ...allVals);
+  const minV = Math.min(0, ...allVals);
+  const span = Math.max(1, maxV - minV);
+
+  const x = (i, len) => padL + (i / Math.max(1, len - 1)) * pw;
+  const y = (v) => padT + ph - ((v - minV) / span) * ph;
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const gv = minV + (span * i) / 4;
+    const gy = y(gv);
+    const label = gv >= 1000000 ? `R$ ${fmtNum(gv / 1e6, 2)}M` : gv >= 1000 ? `R$ ${fmtNum(gv / 1000, 0)}k` : `R$ ${fmtNum(gv, 0)}`;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2e8f0" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${gy + 4}" text-anchor="end" font-size="11" fill="#64748b">${label}</text>`;
+  }
+
+  const steps = Math.min(6, months);
+  for (let i = 0; i <= steps; i++) {
+    const m = Math.round((months * i) / steps);
+    const gx = x(m, months + 1);
+    grid += `<text x="${gx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#64748b">${m}m</text>`;
+  }
+
+  const paths = datasets.map(d => {
+    const pts = d.data.map((v, i) => `${x(i, d.data.length).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    return `<polyline fill="none" stroke="${d.color}" stroke-width="2.5" points="${pts}" />`;
+  }).join('');
+
+  svg.innerHTML = grid + paths;
+}
+
+function sendInvToBudget() {
+  const freq = $('invFreq').value;
+  if (freq === 'monthly') {
+    $('budMetaInv').value = val('invAmount');
+    saveAndCalcTab7();
+    switchTab('tab7');
+    showToast('Aporte mensal enviado para Dinheiro Livre!');
+  } else {
+    showToast('Mude para Aporte Mensal para sincronizar com o orçamento.');
+  }
+}
+
+/* ==================== TAB 2: FINANCIAMENTO ==================== */
+function setFinEntradaPct(pct) {
+  $('finEntrada').value = Math.round(val('finValor') * pct);
+  calcTab2();
+}
+function setFinPrazo(m) {
+  $('finPrazo').value = m;
+  calcTab2();
+}
+
+function calcTab2() {
+  const imovel = Math.max(0, val('finValor'));
+  const entrada = Math.min(imovel, Math.max(0, val('finEntrada')));
+  const principal = Math.max(0, imovel - entrada);
+  const taxaAA = Math.max(0, val('finTaxa'));
+  const iM = annualToMonthly(taxaAA);
+  const n = Math.max(1, Math.round(val('finPrazo') || 12));
+  const seguros = Math.max(0, val('finSeguros'));
+  const extra = Math.max(0, val('finExtra'));
+
+  // SAC
+  const amortSacBase = principal / n;
+  let balSac = principal, sacTotalPaid = 0, sacTotalInt = 0, sacMonths = 0;
+  const sacSeries = [balSac], sacPmt = [];
+  for (let m = 1; m <= n && balSac > 0.01; m++) {
+    const juros = balSac * iM;
+    let amort = amortSacBase + extra;
+    if (amort > balSac) amort = balSac;
+    const pmt = amort + juros + seguros;
+    balSac = Math.max(0, balSac - amort);
+    sacTotalPaid += pmt;
+    sacTotalInt += juros;
+    sacMonths = m;
+    sacSeries.push(balSac);
+    sacPmt.push(pmt);
+  }
+  while (sacSeries.length <= n) sacSeries.push(0);
+
+  // Price
+  const priceBasePmt = iM > 0 ? principal * (iM * Math.pow(1 + iM, n)) / (Math.pow(1 + iM, n) - 1) : principal / n;
+  let balPrice = principal, priceTotalPaid = 0, priceTotalInt = 0, priceMonths = 0;
+  const priceSeries = [balPrice], pricePmt = [];
+  for (let m = 1; m <= n && balPrice > 0.01; m++) {
+    const juros = balPrice * iM;
+    let amort = (priceBasePmt - juros) + extra;
+    if (amort > balPrice) amort = balPrice;
+    const pmt = amort + juros + seguros;
+    balPrice = Math.max(0, balPrice - amort);
+    priceTotalPaid += pmt;
+    priceTotalInt += juros;
+    priceMonths = m;
+    priceSeries.push(balPrice);
+    pricePmt.push(pmt);
+  }
+  while (priceSeries.length <= n) priceSeries.push(0);
+
+  // Compare Rent + Invest vs SAC
+  let aluguel = Math.max(0, val('finAluguel'));
+  const reajAlug = val('finReajAluguel') / 100;
+  const valoriz = val('finValorizacao') / 100;
+  const rentCartAM = annualToMonthly(Math.max(0, val('finRentCarteira')));
+  let investBal = entrada;
+  for (let m = 1; m <= n; m++) {
+    if (m > 1 && (m - 1) % 12 === 0) aluguel *= (1 + reajAlug);
+    const sacOut = sacPmt[m - 1] || 0;
+    const diff = sacOut - aluguel;
+    investBal = investBal * (1 + rentCartAM) + diff;
+  }
+  const imovelFinal = imovel * Math.pow(1 + valoriz, n / 12);
+
+  const sacSaved = priceTotalPaid - sacTotalPaid;
+  const rentWins = investBal > imovelFinal;
+
+  $('finVerdictTitle').textContent = sacSaved >= 0
+    ? `SAC economiza ${fmtBRL(sacSaved)} em relação à Tabela Price`
+    : `Price fica ${fmtBRL(-sacSaved)} mais barato no cenário atual`;
+  $('finVerdictSub').textContent = rentWins
+    ? `Na comparação de longo prazo (${n}m), Alugar + Investir gera ${fmtBRL(investBal)} vs ${fmtBRL(imovelFinal)} de patrimônio imobiliário.`
+    : `Na comparação de longo prazo (${n}m), Financiar (imóvel valorizado em ${fmtBRL(imovelFinal)}) supera Alugar + Investir (${fmtBRL(investBal)}).`;
+
+  $('finKpis').innerHTML = `
+    <div class="kpi-card winner">
+      <div class="kpi-label">SAC (${sacMonths} meses)</div>
+      <div class="kpi-value">${fmtBRL(sacPmt[0] || 0)} → ${fmtBRL(sacPmt[sacMonths - 1] || 0)}</div>
+      <div class="kpi-sub">Juros: ${fmtBRL(sacTotalInt)} | Total: ${fmtBRL(sacTotalPaid)}</div>
+    </div>
+    <div class="kpi-card warn-box">
+      <div class="kpi-label">Price (${priceMonths} meses)</div>
+      <div class="kpi-value">${fmtBRL(pricePmt[0] || 0)}</div>
+      <div class="kpi-sub">Juros: ${fmtBRL(priceTotalInt)} | Total: ${fmtBRL(priceTotalPaid)}</div>
+    </div>
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Alugar + Investir (${n}m)</div>
+      <div class="kpi-value">${fmtBRL(investBal)}</div>
+      <div class="kpi-sub">Imóvel projetado: ${fmtBRL(imovelFinal)}</div>
+    </div>
+  `;
+
+  drawLineChart('finChart', null, n, [
+    { label: 'Saldo SAC', color: '#0f294a', data: sacSeries },
+    { label: 'Saldo Price', color: '#d97706', data: priceSeries }
+  ]);
+
+  const years = Math.ceil(n / 12);
+  let rows = '';
+  for (let y = 1; y <= years; y++) {
+    const idx = Math.min(n - 1, y * 12 - 1);
+    rows += `
+      <tr>
+        <td><strong>Ano ${y}</strong></td>
+        <td class="num">${fmtBRL(sacPmt[idx] || 0)}</td>
+        <td class="num">${fmtBRL(sacSeries[idx + 1] || 0)}</td>
+        <td class="num">${fmtBRL(pricePmt[idx] || 0)}</td>
+        <td class="num">${fmtBRL(priceSeries[idx + 1] || 0)}</td>
+      </tr>
+    `;
+  }
+  $('finTableBody').innerHTML = rows;
+}
+
+/* ==================== TAB 3: SALÁRIO FAB ==================== */
+// Base soldos Lei 13.954/2019 projetados pela MP 1.293/2025 (+4,5% abr/2025 + 4,5% jan/2026 = *1.092025)
+const MP_FACTOR = 1.045 * 1.045;
+const FAB_RANKS = [
+  { id: 'TB', label: 'Tenente-Brigadeiro', base2020: 13471, mil: 28, disp: 41 },
+  { id: 'MB', label: 'Major-Brigadeiro', base2020: 12912, mil: 28, disp: 41 },
+  { id: 'BR', label: 'Brigadeiro', base2020: 12490, mil: 28, disp: 41 },
+  { id: 'CL', label: 'Coronel', base2020: 11451, mil: 28, disp: 32 },
+  { id: 'TC', label: 'Tenente-Coronel', base2020: 11250, mil: 28, disp: 26 },
+  { id: 'MJ', label: 'Major', base2020: 11088, mil: 28, disp: 20 },
+  { id: 'CP', label: 'Capitão', base2020: 9135, mil: 19, disp: 12 },
+  { id: '1T', label: '1º Tenente', base2020: 8245, mil: 19, disp: 6 },
+  { id: '2T', label: '2º Tenente', base2020: 7490, mil: 19, disp: 6 },
+  { id: 'ASP', label: 'Aspirante a Oficial', base2020: 7315, mil: 16, disp: 5 },
+  { id: 'SO', label: 'Suboficial', base2020: 6169, mil: 19, disp: 32 },
+  { id: '1S', label: '1º Sargento', base2020: 5483, mil: 16, disp: 20 },
+  { id: '2S', label: '2º Sargento', base2020: 4770, mil: 16, disp: 12 },
+  { id: '3S', label: '3º Sargento', base2020: 3825, mil: 16, disp: 6 },
+  { id: 'CB', label: 'Cabo (Engajado)', base2020: 2627, mil: 13, disp: 6 },
+  { id: 'S1', label: 'Soldado de 1ª Classe', base2020: 1926, mil: 13, disp: 5 },
+  { id: 'S2', label: 'Soldado de 2ª Classe', base2020: 1765, mil: 13, disp: 5 }
+];
+
+let fabCustomItems = JSON.parse(localStorage.getItem('sim2026_fabCustom') || '[]');
+
+function initFab() {
+  $('fabRank').innerHTML = FAB_RANKS.map(r => `<option value="${r.id}">${r.id} — ${r.label}</option>`).join('');
+  $('fabRank').value = '2S';
+  onFabRankChange();
+  renderFabCustom();
+}
+
+function onFabRankChange() {
+  const rank = FAB_RANKS.find(r => r.id === $('fabRank').value) || FAB_RANKS[12];
+  $('fabSoldo').value = (rank.base2020 * MP_FACTOR).toFixed(2);
+  $('fabMilitar').value = rank.mil;
+  $('fabDisp').value = rank.disp;
+  calcTab3();
+}
+
+function addFabCustomItem() {
+  fabCustomItems.push({ desc: 'Novo Item', tipo: 'add', valor: 0 });
+  renderFabCustom();
+  calcTab3();
+}
+
+function removeFabCustomItem(i) {
+  fabCustomItems.splice(i, 1);
+  renderFabCustom();
+  calcTab3();
+}
+
+function updateFabCustom(i, key, v) {
+  fabCustomItems[i][key] = key === 'valor' ? (parseFloat(v) || 0) : v;
+  localStorage.setItem('sim2026_fabCustom', JSON.stringify(fabCustomItems));
+  calcTab3();
+}
+
+function renderFabCustom() {
+  localStorage.setItem('sim2026_fabCustom', JSON.stringify(fabCustomItems));
+  if (!fabCustomItems.length) {
+    $('fabCustomList').innerHTML = '<div class="small-hint">Nenhum item personalizado adicionado.</div>';
+    return;
+  }
+  $('fabCustomList').innerHTML = fabCustomItems.map((it, i) => `
+    <div class="custom-item">
+      <input type="text" value="${it.desc}" placeholder="Descrição" oninput="updateFabCustom(${i}, 'desc', this.value)" />
+      <select onchange="updateFabCustom(${i}, 'tipo', this.value)">
+        <option value="add" ${it.tipo === 'add' ? 'selected' : ''}>Adicional (+)</option>
+        <option value="desc" ${it.tipo === 'desc' ? 'selected' : ''}>Desconto (-)</option>
+      </select>
+      <input type="number" value="${it.valor}" step="10" placeholder="R$" oninput="updateFabCustom(${i}, 'valor', this.value)" />
+      <span class="small-hint">${it.tipo === 'add' ? 'Soma ao bruto' : 'Abate do líquido'}</span>
+      <button type="button" class="btn-danger" onclick="removeFabCustomItem(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function calcIRRF(baseLegal, pensaoDed, deps) {
+  // Compara dedução legal vs desconto simplificado mensal (R$ 607,20 ref. 2025/2026)
+  const dedLegal = pensaoDed + deps * 189.59;
+  const dedSimpl = 607.20;
+  const bc = Math.max(0, baseLegal - Math.max(dedLegal, dedSimpl));
+  const usedSimpl = dedSimpl > dedLegal;
+
+  let ir = 0;
+  if (bc <= 2428.80) ir = 0;
+  else if (bc <= 2826.65) ir = bc * 0.075 - 182.16;
+  else if (bc <= 3751.05) ir = bc * 0.15 - 394.16;
+  else if (bc <= 4664.68) ir = bc * 0.225 - 675.49;
+  else ir = bc * 0.275 - 908.73;
+
+  return { ir: Math.max(0, ir), bc, usedSimpl };
+}
+
+function calcTab3() {
+  const soldo = Math.max(0, val('fabSoldo'));
+  const habPct = val('fabHab');
+  const milPct = val('fabMilitar');
+  const dispPct = val('fabDisp');
+  const tempoPct = val('fabTempo');
+  const compPct = val('fabCompOrg');
+  const locPct = val('fabLocEsp');
+
+  const lines = [
+    { name: 'Soldo Base', tipo: 'add', ref: 'Base', val: soldo },
+    { name: 'Adic. de Habilitação', tipo: 'add', ref: `${habPct}%`, val: soldo * habPct / 100 },
+    { name: 'Adic. Militar', tipo: 'add', ref: `${milPct}%`, val: soldo * milPct / 100 },
+    { name: 'Adic. Disponibilidade Militar', tipo: 'add', ref: `${dispPct}%`, val: soldo * dispPct / 100 },
+    { name: 'Adic. Tempo de Serviço', tipo: 'add', ref: `${tempoPct}%`, val: soldo * tempoPct / 100 },
+    { name: 'Adic. Compensação Orgânica', tipo: 'add', ref: `${compPct}%`, val: soldo * compPct / 100 },
+    { name: 'Adic. Localidade Especial', tipo: 'add', ref: `${locPct}%`, val: soldo * locPct / 100 }
+  ].filter(l => l.val > 0 || l.name === 'Soldo Base');
+
+  let customAdd = 0, customDesc = 0;
+  fabCustomItems.forEach(it => {
+    if (it.tipo === 'add') {
+      customAdd += it.valor;
+      lines.push({ name: it.desc || 'Adicional', tipo: 'add', ref: 'Custom', val: it.valor });
+    } else {
+      customDesc += it.valor;
+    }
+  });
+
+  const bruto = lines.reduce((s, l) => s + l.val, 0);
+  const pensaoPct = val('fabPensaoPct');
+  const funsaPct = val('fabFunsaPct');
+  const deps = Math.max(0, Math.round(val('fabDeps')));
+  const outrosDesc = Math.max(0, val('fabOutrosDesc'));
+
+  const pensaoVal = bruto * pensaoPct / 100;
+  const funsaVal = soldo * funsaPct / 100;
+  const irInfo = calcIRRF(bruto, pensaoVal, deps);
+
+  lines.push({ name: 'Pensão Militar', tipo: 'desc', ref: `${fmtNum(pensaoPct, 1)}% bruto`, val: pensaoVal });
+  lines.push({ name: 'FUNSA (Saúde)', tipo: 'desc', ref: `${fmtNum(funsaPct, 1)}% soldo`, val: funsaVal });
+  lines.push({ name: `IRRF (${irInfo.usedSimpl ? 'Simplificado' : 'Legal'})`, tipo: 'desc', ref: `BC ${fmtBRL(irInfo.bc)}`, val: irInfo.ir });
+  if (outrosDesc > 0) lines.push({ name: 'Outros Descontos / Consignados', tipo: 'desc', ref: 'Fixo', val: outrosDesc });
+  fabCustomItems.filter(it => it.tipo === 'desc').forEach(it => {
+    lines.push({ name: it.desc || 'Desconto', tipo: 'desc', ref: 'Custom', val: it.valor });
+  });
+
+  const totalDesc = pensaoVal + funsaVal + irInfo.ir + outrosDesc + customDesc;
+  const liquido = bruto - totalDesc;
+
+  $('fabKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Remuneração Bruta</div>
+      <div class="kpi-value">${fmtBRL(bruto)}</div>
+      <div class="kpi-sub">Soldo: ${fmtBRL(soldo)}</div>
+    </div>
+    <div class="kpi-card danger-box">
+      <div class="kpi-label">Total de Descontos</div>
+      <div class="kpi-value neg">-${fmtBRL(totalDesc)}</div>
+      <div class="kpi-sub">IRRF: ${fmtBRL(irInfo.ir)} | Pensão: ${fmtBRL(pensaoVal)}</div>
+    </div>
+    <div class="kpi-card winner">
+      <div class="kpi-label">Salário Líquido Mensal</div>
+      <div class="kpi-value pos">${fmtBRL(liquido)}</div>
+      <div class="kpi-sub">${fmtPct(bruto > 0 ? (liquido / bruto) * 100 : 0, 1)} do bruto</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">13º Estimado (Líquido)</div>
+      <div class="kpi-value">${fmtBRL(liquido)}</div>
+      <div class="kpi-sub">Estimativa base mensal</div>
+    </div>
+  `;
+
+  $('fabTableBody').innerHTML = lines.map(l => `
+    <tr>
+      <td>${l.name}</td>
+      <td>${l.tipo === 'add' ? '<span class="pos">Crédito</span>' : '<span class="neg">Desconto</span>'}</td>
+      <td class="num">${l.ref}</td>
+      <td class="num ${l.tipo === 'add' ? 'pos' : 'neg'}">${l.tipo === 'add' ? '+' : '-'}${fmtBRL(l.val)}</td>
+    </tr>
+  `).join('');
+
+  return liquido;
+}
+
+function sendFabToBudget() {
+  const liq = calcTab3();
+  $('budRenda').value = liq.toFixed(2);
+  $('bud13Valor').value = liq.toFixed(2);
+  saveAndCalcTab7();
+  switchTab('tab7');
+  showToast('Salário líquido enviado para Dinheiro Livre!');
+}
+
+/* ==================== TAB 4: VEÍCULO ==================== */
+function calcTab4() {
+  const gasP = Math.max(0, val('vehGasPreco'));
+  const etaP = Math.max(0, val('vehEtaPreco'));
+  const gasKm = Math.max(0.1, val('vehGasKm'));
+  const etaKm = Math.max(0.1, val('vehEtaKm'));
+  const kmMes = Math.max(0, val('vehKmMes'));
+
+  const gasPerKm = gasP / gasKm;
+  const etaPerKm = etaP / etaKm;
+  const ratioAtual = gasP > 0 ? etaP / gasP : 0;
+  const ratioEq = etaKm / gasKm;
+  const useEta = etaPerKm < gasPerKm;
+  const fuelMes = (useEta ? etaPerKm : gasPerKm) * kmMes;
+  const fuelSave = Math.abs(gasPerKm - etaPerKm) * kmMes;
+
+  const banner = $('vehFuelVerdict');
+  banner.classList.remove('fail');
+  $('vehFuelTitle').textContent = useEta ? 'Compensa abastecer com ETANOL' : 'Compensa abastecer com GASOLINA';
+  $('vehFuelSub').textContent = `Relação real: ${fmtPct(ratioAtual * 100, 1)} (equilíbrio do seu carro: ${fmtPct(ratioEq * 100, 1)}) • Economia estimada: ${fmtBRL(fuelSave)}/mês.`;
+
+  const fipe = Math.max(0, val('vehValor'));
+  const ipvaMes = (fipe * val('vehIpvaPct') / 100) / 12;
+  const segMes = val('vehSeguroAno') / 12;
+  const licMes = val('vehLicencAno') / 12;
+  const manutMes = val('vehManutMes');
+  const deprecMes = (fipe * val('vehDeprecPct') / 100) / 12;
+  const extrasMes = val('vehExtrasMes');
+
+  const desembolsoMes = fuelMes + ipvaMes + segMes + licMes + manutMes + extrasMes;
+  const tcoTotalMes = desembolsoMes + deprecMes;
+
+  $('vehKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Combustível / Mês</div>
+      <div class="kpi-value">${fmtBRL(fuelMes)}</div>
+      <div class="kpi-sub">${fmtBRL(useEta ? etaPerKm : gasPerKm)} / km</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">IPVA + Seguro + Licenc.</div>
+      <div class="kpi-value">${fmtBRL(ipvaMes + segMes + licMes)}</div>
+      <div class="kpi-sub">Mensalizado</div>
+    </div>
+    <div class="kpi-card warn-box">
+      <div class="kpi-label">Desembolso Mensal (Caixa)</div>
+      <div class="kpi-value">${fmtBRL(desembolsoMes)}</div>
+      <div class="kpi-sub">Sem depreciação</div>
+    </div>
+    <div class="kpi-card danger-box">
+      <div class="kpi-label">Custo Real Total (TCO)</div>
+      <div class="kpi-value">${fmtBRL(tcoTotalMes)}</div>
+      <div class="kpi-sub">Inclui deprec.: ${fmtBRL(deprecMes)}/mês</div>
+    </div>
+  `;
+
+  // Financing vs Cash
+  const ent = Math.min(fipe, Math.max(0, val('vehFinEnt')));
+  const financed = Math.max(0, fipe - ent);
+  const iM = Math.max(0, val('vehFinTaxa')) / 100;
+  const n = Math.max(1, Math.round(val('vehFinPrazo') || 12));
+  const pmt = iM > 0 ? financed * (iM * Math.pow(1 + iM, n)) / (Math.pow(1 + iM, n) - 1) : financed / n;
+  const totalFin = ent + pmt * n;
+  const totalJuros = totalFin - fipe;
+
+  const altAM = annualToMonthly(Math.max(0, val('vehAltRent')));
+  const cashInvested = financed * Math.pow(1 + altAM, n);
+  const oppGain = cashInvested - financed;
+
+  $('vehFinKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Parcela (${n}x)</div>
+      <div class="kpi-value">${fmtBRL(pmt)}</div>
+      <div class="kpi-sub">Financiado: ${fmtBRL(financed)}</div>
+    </div>
+    <div class="kpi-card danger-box">
+      <div class="kpi-label">Total Pago (Juros)</div>
+      <div class="kpi-value">${fmtBRL(totalFin)}</div>
+      <div class="kpi-sub">Juros totais: ${fmtBRL(totalJuros)}</div>
+    </div>
+    <div class="kpi-card ${oppGain > totalJuros ? 'winner' : 'primary-box'}">
+      <div class="kpi-label">Ganho se investisse à vista</div>
+      <div class="kpi-value">${fmtBRL(oppGain)}</div>
+      <div class="kpi-sub">${oppGain > totalJuros ? 'Financiar supera rendimento!' : 'À vista compensa mais!'}</div>
+    </div>
+  `;
+}
+
+/* ==================== TAB 5: CONVERSÕES ==================== */
+function calcTab5Rates() {
+  const v = val('convTaxaVal') / 100;
+  const base = $('convTaxaBase').value;
+  let aa = 0;
+  if (base === 'aa') aa = v;
+  else if (base === 'am') aa = Math.pow(1 + v, 12) - 1;
+  else aa = Math.pow(1 + v, 252) - 1;
+
+  const am = Math.pow(1 + aa, 1 / 12) - 1;
+  const ad = Math.pow(1 + aa, 1 / 252) - 1;
+  $('convRateResults').innerHTML = `
+    <div class="kpi-card primary-box"><div class="kpi-label">Ao Ano (a.a.)</div><div class="kpi-value">${fmtPct(aa * 100, 4)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Ao Mês (a.m.)</div><div class="kpi-value">${fmtPct(am * 100, 4)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Dia Útil (252 d.u.)</div><div class="kpi-value">${fmtPct(ad * 100, 5)}</div></div>
+  `;
+}
+
+function calcTab5Currency() {
+  const v = val('convCurVal');
+  const from = $('convCurFrom').value;
+  const usd = Math.max(0.01, val('convUsdRate'));
+  const eur = Math.max(0.01, val('convEurRate'));
+  const gbp = Math.max(0.01, val('convGbpRate'));
+  const iof = Math.max(0, val('convIof')) / 100;
+
+  const map = { BRL: 1, USD: usd, EUR: eur, GBP: gbp };
+  const inBRL = v * map[from] * (1 + (from !== 'BRL' ? iof : 0));
+
+  $('convCurResults').innerHTML = `
+    <div class="kpi-card primary-box"><div class="kpi-label">BRL (Real)</div><div class="kpi-value" style="font-size:1.05rem;">${fmtBRL(inBRL)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">USD (Dólar)</div><div class="kpi-value" style="font-size:1.05rem;">$ ${fmtNum(inBRL / usd)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">EUR (Euro)</div><div class="kpi-value" style="font-size:1.05rem;">€ ${fmtNum(inBRL / eur)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">GBP (Libra)</div><div class="kpi-value" style="font-size:1.05rem;">£ ${fmtNum(inBRL / gbp)}</div></div>
+  `;
+}
+
+function calcTab5Units() {
+  const kml = Math.max(0.01, val('convKmL'));
+  const km = val('convKm');
+  const kmh = val('convKmh');
+  $('outL100').textContent = `= ${fmtNum(100 / kml, 2)} L / 100 km`;
+  $('outDist').textContent = `= ${fmtNum(km * 0.621371, 2)} mi | ${fmtNum(km * 0.539957, 2)} MN`;
+  $('outVel').textContent = `= ${fmtNum(kmh / 3.6, 2)} m/s | ${fmtNum(kmh * 0.539957, 2)} kt (nós)`;
+}
+
+function calcTab5Percent() {
+  const a = val('r3A'), b = val('r3B'), c = val('r3C');
+  const varPct = a !== 0 ? ((b - a) / a) * 100 : 0;
+  const x = a !== 0 ? (b * c) / a : 0;
+  $('convPctResults').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Variação (A → B)</div><div class="kpi-value ${varPct >= 0 ? 'pos' : 'neg'}">${varPct >= 0 ? '+' : ''}${fmtPct(varPct, 2)}</div></div>
+    <div class="kpi-card primary-box"><div class="kpi-label">Regra de 3 (A→B, C→X)</div><div class="kpi-value">${fmtNum(x, 2)}</div></div>
+  `;
+}
+
+/* ==================== TAB 6: TACF 2026 ==================== */
+// Padrão de referência FAB (M/F) por faixa etária: [R(40), B(60), MB(80), E(100)]
+const TACF_TABLES = {
+  M: [
+    { min: 17, max: 21, label: '17–21', run: [2200, 2400, 2600, 2800], push: [26, 32, 38, 44], sit: [36, 42, 48, 54] },
+    { min: 22, max: 25, label: '22–25', run: [2150, 2350, 2550, 2750], push: [24, 30, 36, 42], sit: [34, 40, 46, 52] },
+    { min: 26, max: 29, label: '26–29', run: [2100, 2300, 2500, 2700], push: [22, 28, 34, 40], sit: [32, 38, 44, 50] },
+    { min: 30, max: 33, label: '30–33', run: [2000, 2200, 2400, 2600], push: [20, 26, 32, 38], sit: [30, 36, 42, 48] },
+    { min: 34, max: 37, label: '34–37', run: [1900, 2100, 2300, 2500], push: [18, 24, 30, 36], sit: [28, 34, 40, 46] },
+    { min: 38, max: 41, label: '38–41', run: [1800, 2000, 2200, 2400], push: [16, 22, 28, 34], sit: [26, 32, 38, 44] },
+    { min: 42, max: 45, label: '42–45', run: [1700, 1900, 2100, 2300], push: [14, 20, 26, 32], sit: [24, 30, 36, 42] },
+    { min: 46, max: 49, label: '46–49', run: [1600, 1800, 2000, 2200], push: [12, 18, 24, 30], sit: [22, 28, 34, 40] },
+    { min: 50, max: 99, label: '50+',   run: [1500, 1700, 1900, 2100], push: [10, 16, 22, 28], sit: [20, 26, 32, 38] }
+  ],
+  F: [
+    { min: 17, max: 21, label: '17–21', run: [1800, 2000, 2200, 2400], push: [16, 20, 24, 28], sit: [28, 34, 40, 46] },
+    { min: 22, max: 25, label: '22–25', run: [1750, 1950, 2150, 2350], push: [15, 19, 23, 27], sit: [26, 32, 38, 44] },
+    { min: 26, max: 29, label: '26–29', run: [1700, 1900, 2100, 2300], push: [14, 18, 22, 26], sit: [24, 30, 36, 42] },
+    { min: 30, max: 33, label: '30–33', run: [1600, 1800, 2000, 2200], push: [12, 16, 20, 24], sit: [22, 28, 34, 40] },
+    { min: 34, max: 37, label: '34–37', run: [1500, 1700, 1900, 2100], push: [11, 15, 19, 23], sit: [20, 26, 32, 38] },
+    { min: 38, max: 41, label: '38–41', run: [1400, 1600, 1800, 2000], push: [10, 14, 18, 22], sit: [18, 24, 30, 36] },
+    { min: 42, max: 45, label: '42–45', run: [1300, 1500, 1700, 1900], push: [9, 13, 17, 21],  sit: [16, 22, 28, 34] },
+    { min: 46, max: 49, label: '46–49', run: [1200, 1400, 1600, 1800], push: [8, 12, 16, 20],  sit: [14, 20, 26, 32] },
+    { min: 50, max: 99, label: '50+',   run: [1100, 1300, 1500, 1700], push: [7, 11, 15, 19],  sit: [12, 18, 24, 30] }
+  ]
+};
+
+function scoreTacf(valInput, thr) {
+  if (valInput >= thr[3]) return { pts: 100, conc: 'E', next: null };
+  if (valInput >= thr[2]) return { pts: 80, conc: 'MB', next: { label: 'E', target: thr[3] } };
+  if (valInput >= thr[1]) return { pts: 60, conc: 'B', next: { label: 'MB', target: thr[2] } };
+  if (valInput >= thr[0]) return { pts: 40, conc: 'R', next: { label: 'B', target: thr[1] } };
+  return { pts: 0, conc: 'I', next: { label: 'R (mínimo)', target: thr[0] } };
+}
+
+function getConceitoLabel(pts) {
+  if (pts >= 90) return 'E (Excelente)';
+  if (pts >= 75) return 'MB (Muito Bom)';
+  if (pts >= 55) return 'B (Bom)';
+  if (pts >= 40) return 'R (Regular)';
+  return 'I (Insuficiente)';
+}
+
+function calcTab6() {
+  const sex = $('tacfSex').value;
+  const age = Math.max(17, Math.min(99, Math.round(val('tacfAge') || 25)));
+  const row = TACF_TABLES[sex].find(r => age >= r.min && age <= r.max) || TACF_TABLES[sex][0];
+  $('tacfBracketLabel').textContent = `Faixa: ${row.label} anos (${sex === 'M' ? 'Masculino' : 'Feminino'})`;
+
+  const runV = Math.max(0, val('tacfRun'));
+  const pushV = Math.max(0, val('tacfPush'));
+  const sitV = Math.max(0, val('tacfSit'));
+
+  const sRun = scoreTacf(runV, row.run);
+  const sPush = scoreTacf(pushV, row.push);
+  const sSit = scoreTacf(sitV, row.sit);
+
+  const apto = sRun.pts >= 40 && sPush.pts >= 40 && sSit.pts >= 40;
+  const avg = (sRun.pts + sPush.pts + sSit.pts) / 3;
+  const conceito = apto ? getConceitoLabel(avg) : 'I (Insuficiente)';
+
+  const banner = $('tacfVerdict');
+  banner.classList.toggle('fail', !apto);
+  $('tacfVerdictTitle').textContent = apto ? `APTO — Grau Médio: ${fmtNum(avg, 1)} pts` : `INAPTO — Abaixo do índice mínimo em pelo menos uma prova`;
+  $('tacfVerdictSub').textContent = apto
+    ? 'Todos os índices mínimos atingidos para sua faixa etária e sexo.'
+    : 'Alcance pelo menos o conceito R (40 pts) em todas as três provas para aprovação.';
+  $('tacfConceitoBadge').textContent = apto ? conceito.split(' ')[0] : 'I';
+  $('tacfConceitoBadge').style.color = apto ? '#065f46' : '#991b1b';
+
+  const cardHtml = (title, unit, v, s) => `
+    <div class="kpi-card ${s.pts >= 80 ? 'winner' : s.pts >= 40 ? 'primary-box' : 'danger-box'}">
+      <div class="kpi-label">${title}</div>
+      <div class="kpi-value">${v} ${unit} — ${s.conc} (${s.pts} pts)</div>
+      <div class="kpi-sub">${s.next ? `Faltam ${Math.max(0, s.next.target - v)} ${unit} para ${s.next.label}` : 'Pontuação máxima atingida!'}</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${s.pts}%;background:${s.pts >= 40 ? '#059669' : '#dc2626'};"></div></div>
+    </div>
+  `;
+  $('tacfCards').innerHTML =
+    cardHtml('Corrida 12 min', 'm', runV, sRun) +
+    cardHtml('Flexão de Braço', 'reps', pushV, sPush) +
+    cardHtml('Abdominal', 'reps', sitV, sSit);
+
+  $('tacfRefTable').innerHTML = `
+    <tr><td><strong>Corrida 12 min (m)</strong></td><td class="num">&lt; ${row.run[0]}</td><td class="num">${row.run[0]}</td><td class="num">${row.run[1]}</td><td class="num">${row.run[2]}</td><td class="num">${row.run[3]}</td></tr>
+    <tr><td><strong>Flexão de Braço (reps)</strong></td><td class="num">&lt; ${row.push[0]}</td><td class="num">${row.push[0]}</td><td class="num">${row.push[1]}</td><td class="num">${row.push[2]}</td><td class="num">${row.push[3]}</td></tr>
+    <tr><td><strong>Abdominal (reps)</strong></td><td class="num">&lt; ${row.sit[0]}</td><td class="num">${row.sit[0]}</td><td class="num">${row.sit[1]}</td><td class="num">${row.sit[2]}</td><td class="num">${row.sit[3]}</td></tr>
+  `;
+
+  return { sex, age, runV, pushV, sitV, avg, apto };
+}
+
+function saveTacfHistory() {
+  const r = calcTab6();
+  const hist = JSON.parse(localStorage.getItem('sim2026_tacfHist') || '[]');
+  hist.unshift({ date: new Date().toLocaleDateString('pt-BR'), ...r });
+  localStorage.setItem('sim2026_tacfHist', JSON.stringify(hist.slice(0, 20)));
+  renderTacfHistory();
+  showToast('Resultado TACF salvo no histórico!');
+}
+
+function clearTacfHistory() {
+  localStorage.removeItem('sim2026_tacfHist');
+  renderTacfHistory();
+}
+
+function renderTacfHistory() {
+  const hist = JSON.parse(localStorage.getItem('sim2026_tacfHist') || '[]');
+  if (!hist.length) {
+    $('tacfHistBody').innerHTML = '<tr><td colspan="7" class="small-hint" style="text-align:center;">Nenhum resultado salvo ainda.</td></tr>';
+    return;
+  }
+  $('tacfHistBody').innerHTML = hist.map(h => `
+    <tr>
+      <td>${h.date}</td>
+      <td>${h.sex === 'M' ? 'Masc' : 'Fem'}, ${h.age}a</td>
+      <td class="num">${h.runV} m</td>
+      <td class="num">${h.pushV}</td>
+      <td class="num">${h.sitV}</td>
+      <td class="num"><strong>${fmtNum(h.avg, 1)}</strong></td>
+      <td class="${h.apto ? 'pos' : 'neg'}">${h.apto ? 'APTO' : 'INAPTO'}</td>
+    </tr>
+  `).join('');
+}
+
+/* ==================== TAB 7: DINHEIRO LIVRE ==================== */
+const MONTHS_PT = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+const escHtml = (str) => String(str ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const DEFAULT_BUDGET = {
+  ano: 2026,
+  renda: 7500,
+  d13: 7500,
+  d13Mes: '11',
+  metaInv: 1500,
+  extras: [],
+  fixed: [
+    { desc: 'Aluguel / Financiamento', val: 1800 },
+    { desc: 'Mercado / Alimentação', val: 1100 },
+    { desc: 'Energia / Água / Internet', val: 350 },
+    { desc: 'Transporte / Combustível', val: 500 }
+  ],
+  inst: [
+    { desc: 'IPVA 2026', val: 600, startMonth: 1, startYear: 2026, endMonth: 3, endYear: 2026 },
+    { desc: 'Seguro Auto', val: 280, startMonth: 4, startYear: 2026, endMonth: 9, endYear: 2026 }
+  ]
+};
+
+function monthIdxAbs(year, month) {
+  return year * 12 + (month - 1);
+}
+
+function normalizeBudgetState(raw) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_BUDGET));
+  if (!raw || typeof raw !== 'object') return base;
+
+  const ano = Math.max(2020, Math.min(2099, parseInt(raw.ano, 10) || 2026));
+  const extras = Array.isArray(raw.extras) ? raw.extras.map(ex => ({
+    desc: String(ex.desc ?? ''),
+    val: parseFloat(ex.val) || 0,
+    month: Math.max(1, Math.min(12, parseInt(ex.month, 10) || 1)),
+    year: Math.max(2020, Math.min(2099, parseInt(ex.year, 10) || ano))
+  })) : [];
+
+  const fixed = Array.isArray(raw.fixed) ? raw.fixed.map(f => ({
+    desc: String(f.desc ?? ''),
+    val: parseFloat(f.val) || 0
+  })) : base.fixed;
+
+  const inst = Array.isArray(raw.inst) ? raw.inst.map(it => {
+    const startMonth = Math.max(1, Math.min(12, parseInt(it.startMonth ?? it.start, 10) || 1));
+    const startYear = Math.max(2020, Math.min(2099, parseInt(it.startYear, 10) || ano));
+
+    let endMonth, endYear;
+    if (it.endMonth !== undefined || it.endYear !== undefined) {
+      endMonth = Math.max(1, Math.min(12, parseInt(it.endMonth, 10) || startMonth));
+      endYear = Math.max(2020, Math.min(2099, parseInt(it.endYear, 10) || startYear));
+    } else {
+      const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+      const endAbs = monthIdxAbs(startYear, startMonth) + qty - 1;
+      endYear = Math.floor(endAbs / 12);
+      endMonth = (endAbs % 12) + 1;
+    }
+
+    if (monthIdxAbs(endYear, endMonth) < monthIdxAbs(startYear, startMonth)) {
+      endYear = startYear;
+      endMonth = startMonth;
+    }
+
+    return {
+      desc: String(it.desc ?? ''),
+      val: parseFloat(it.val) || 0,
+      startMonth,
+      startYear,
+      endMonth,
+      endYear
+    };
+  }) : base.inst;
+
+  return {
+    ano,
+    renda: Math.max(0, parseFloat(raw.renda) || 0),
+    d13: Math.max(0, parseFloat(raw.d13) || 0),
+    d13Mes: String(raw.d13Mes ?? '11'),
+    metaInv: Math.max(0, parseFloat(raw.metaInv) || 0),
+    extras,
+    fixed,
+    inst
+  };
+}
+
+let budgetState = normalizeBudgetState(JSON.parse(localStorage.getItem('sim2026_budget') || 'null'));
+
+function initBudget() {
+  $('budAno').value = budgetState.ano;
+  $('budRenda').value = budgetState.renda;
+  $('bud13Valor').value = budgetState.d13;
+  $('bud13Mes').value = budgetState.d13Mes;
+  $('budMetaInv').value = budgetState.metaInv;
+  renderExtras();
+  renderFixed();
+  renderInst();
+  calcTab7();
+}
+
+function shiftBudgetYear(delta) {
+  const next = Math.max(2020, Math.min(2099, (parseInt($('budAno').value, 10) || 2026) + delta));
+  $('budAno').value = next;
+  onBudgetYearChange();
+}
+
+function onBudgetYearChange() {
+  const parsed = parseInt($('budAno').value, 10);
+  if (!parsed || parsed < 2020 || parsed > 2099) return;
+  budgetState.ano = parsed;
+  localStorage.setItem('sim2026_budget', JSON.stringify(budgetState));
+  calcTab7();
+}
+
+function addExtraIncome() {
+  budgetState.extras.push({ desc: 'Receita Extra', val: 0, month: 1, year: budgetState.ano });
+  renderExtras();
+  saveAndCalcTab7();
+}
+
+function removeExtra(i) {
+  budgetState.extras.splice(i, 1);
+  renderExtras();
+  saveAndCalcTab7();
+}
+
+function updateExtra(i, k, v) {
+  if (k === 'desc') budgetState.extras[i][k] = v;
+  else if (k === 'val') budgetState.extras[i][k] = parseFloat(v) || 0;
+  else if (k === 'month') budgetState.extras[i][k] = Math.max(1, Math.min(12, parseInt(v, 10) || 1));
+  else if (k === 'year') budgetState.extras[i][k] = Math.max(2020, Math.min(2099, parseInt(v, 10) || budgetState.ano));
+  saveAndCalcTab7();
+}
+
+function renderExtras() {
+  $('budExtraList').innerHTML = budgetState.extras.map((ex, i) => `
+    <div class="custom-item extra-item">
+      <input type="text" value="${escHtml(ex.desc)}" placeholder="Descrição (ex.: Bônus, Férias)" oninput="updateExtra(${i}, 'desc', this.value)" />
+      <input type="number" value="${ex.val}" min="0" step="50" placeholder="Valor (R$)" oninput="updateExtra(${i}, 'val', this.value)" />
+      <select onchange="updateExtra(${i}, 'month', this.value)">
+        ${MONTHS_PT.map((m, idx) => `<option value="${idx + 1}" ${Number(ex.month) === idx + 1 ? 'selected' : ''}>${m}</option>`).join('')}
+      </select>
+      <input type="number" value="${ex.year}" min="2020" max="2099" step="1" placeholder="Ano" oninput="updateExtra(${i}, 'year', this.value)" />
+      <button type="button" class="btn-danger" onclick="removeExtra(${i})">✕</button>
+    </div>
+  `).join('') || '<div class="small-hint">Nenhuma receita extra cadastrada. Clique em "+ Receita Extra" para adicionar em um mês específico.</div>';
+}
+
+function addFixedExpense() {
+  budgetState.fixed.push({ desc: 'Nova Despesa', val: 0 });
+  renderFixed();
+  saveAndCalcTab7();
+}
+
+function removeFixed(i) {
+  budgetState.fixed.splice(i, 1);
+  renderFixed();
+  saveAndCalcTab7();
+}
+
+function updateFixed(i, k, v) {
+  budgetState.fixed[i][k] = k === 'val' ? (parseFloat(v) || 0) : v;
+  saveAndCalcTab7();
+}
+
+function renderFixed() {
+  $('budFixedList').innerHTML = budgetState.fixed.map((f, i) => `
+    <div class="custom-item simple-item">
+      <input type="text" value="${escHtml(f.desc)}" placeholder="Descrição" oninput="updateFixed(${i}, 'desc', this.value)" />
+      <input type="number" value="${f.val}" step="10" placeholder="R$" oninput="updateFixed(${i}, 'val', this.value)" />
+      <button type="button" class="btn-danger" onclick="removeFixed(${i})">✕</button>
+    </div>
+  `).join('') || '<div class="small-hint">Nenhuma despesa fixa cadastrada.</div>';
+}
+
+function addInstallment() {
+  budgetState.inst.push({
+    desc: 'Nova Despesa',
+    val: 200,
+    startMonth: 1,
+    startYear: budgetState.ano,
+    endMonth: 3,
+    endYear: budgetState.ano
+  });
+  renderInst();
+  saveAndCalcTab7();
+}
+
+function removeInst(i) {
+  budgetState.inst.splice(i, 1);
+  renderInst();
+  saveAndCalcTab7();
+}
+
+function updateInst(i, k, v) {
+  const it = budgetState.inst[i];
+  if (k === 'desc') it.desc = v;
+  else if (k === 'val') it.val = parseFloat(v) || 0;
+  else if (k === 'startMonth' || k === 'endMonth') it[k] = Math.max(1, Math.min(12, parseInt(v, 10) || 1));
+  else if (k === 'startYear' || k === 'endYear') {
+    const yr = parseInt(v, 10);
+    if (!yr || yr < 2020 || yr > 2099) return;
+    it[k] = yr;
+  }
+
+  // Garante que o encerramento nunca seja anterior ao início
+  const startAbs = monthIdxAbs(it.startYear, it.startMonth);
+  const endAbs = monthIdxAbs(it.endYear, it.endMonth);
+  if (endAbs < startAbs) {
+    if (k === 'startMonth' || k === 'startYear') {
+      it.endMonth = it.startMonth;
+      it.endYear = it.startYear;
+    } else {
+      it.startMonth = it.endMonth;
+      it.startYear = it.endYear;
+    }
+    renderInst();
+  } else {
+    const countEl = $('instCount_' + i);
+    if (countEl) {
+      const qty = endAbs - startAbs + 1;
+      countEl.textContent = qty === 1 ? '1 mês' : `${qty}x`;
+    }
+  }
+
+  saveAndCalcTab7();
+}
+
+function renderInst() {
+  $('budInstList').innerHTML = budgetState.inst.map((it, i) => {
+    const qty = Math.max(1, monthIdxAbs(it.endYear, it.endMonth) - monthIdxAbs(it.startYear, it.startMonth) + 1);
+    return `
+      <div class="custom-item expense-item">
+        <input type="text" value="${escHtml(it.desc)}" placeholder="Descrição (ex.: Cartão Nubank)" oninput="updateInst(${i}, 'desc', this.value)" />
+        <input type="number" value="${it.val}" min="0" step="10" placeholder="Valor/mês (R$)" oninput="updateInst(${i}, 'val', this.value)" />
+        <button type="button" class="btn-danger" onclick="removeInst(${i})">✕</button>
+        <div class="expense-item-dates">
+          <select aria-label="Mês de início" onchange="updateInst(${i}, 'startMonth', this.value)">
+            ${MONTHS_PT.map((m, idx) => `<option value="${idx + 1}" ${Number(it.startMonth) === idx + 1 ? 'selected' : ''}>De: ${m.slice(0, 3)}</option>`).join('')}
+          </select>
+          <input type="number" value="${it.startYear}" min="2020" max="2099" step="1" aria-label="Ano de início" oninput="updateInst(${i}, 'startYear', this.value)" />
+          <span class="date-sep">até</span>
+          <select aria-label="Mês de encerramento" onchange="updateInst(${i}, 'endMonth', this.value)">
+            ${MONTHS_PT.map((m, idx) => `<option value="${idx + 1}" ${Number(it.endMonth) === idx + 1 ? 'selected' : ''}>${m.slice(0, 3)}</option>`).join('')}
+          </select>
+          <input type="number" value="${it.endYear}" min="2020" max="2099" step="1" aria-label="Ano de encerramento" oninput="updateInst(${i}, 'endYear', this.value)" />
+          <span class="count-pill" id="instCount_${i}">${qty === 1 ? '1 mês' : qty + 'x'}</span>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="small-hint">Nenhuma despesa com prazo cadastrada. Clique em "+ Despesa" para adicionar.</div>';
+}
+
+function saveAndCalcTab7() {
+  const parsedAno = parseInt($('budAno').value, 10);
+  if (parsedAno >= 2020 && parsedAno <= 2099) budgetState.ano = parsedAno;
+  budgetState.renda = Math.max(0, val('budRenda'));
+  budgetState.d13 = Math.max(0, val('bud13Valor'));
+  budgetState.d13Mes = $('bud13Mes').value;
+  budgetState.metaInv = Math.max(0, val('budMetaInv'));
+  localStorage.setItem('sim2026_budget', JSON.stringify(budgetState));
+  calcTab7();
+}
+
+function calcTab7() {
+  const year = budgetState.ano || 2026;
+  $('budTitleYear').textContent = `Planejamento Mensal ${year} (Janeiro a Dezembro)`;
+  $('budChartTitle').textContent = `Disponível no Mês — Janeiro a Dezembro de ${year}`;
+
+  const fixedTotal = budgetState.fixed.reduce((s, f) => s + (parseFloat(f.val) || 0), 0);
+  let sumRec = 0, sumDesp = 0, sumInv = 0, sumFree = 0;
+  const freeArr = [];
+
+  const rows = MONTHS_PT.map((mName, idx) => {
+    const m = idx + 1;
+    const curAbs = monthIdxAbs(year, m);
+
+    let rec = budgetState.renda;
+    let extraSum = 0;
+    const pills = [];
+
+    if (budgetState.d13Mes === '6' && (m === 6 || m === 11)) {
+      const val13 = budgetState.d13 / 2;
+      if (val13 > 0) {
+        rec += val13;
+        extraSum += val13;
+        pills.push(`<span class="extra-pill">+ 13º (${m === 6 ? '1ª' : '2ª'} parc.): ${fmtBRL(val13)}</span>`);
+      }
+    }
+    if (budgetState.d13Mes === String(m) && m !== 6) {
+      if (budgetState.d13 > 0) {
+        rec += budgetState.d13;
+        extraSum += budgetState.d13;
+        pills.push(`<span class="extra-pill">+ 13º: ${fmtBRL(budgetState.d13)}</span>`);
+      }
+    }
+
+    budgetState.extras.forEach(ex => {
+      if (Number(ex.year) === year && Number(ex.month) === m) {
+        const v = parseFloat(ex.val) || 0;
+        if (v !== 0) {
+          rec += v;
+          extraSum += v;
+          pills.push(`<span class="extra-pill">+ ${escHtml(ex.desc || 'Extra')}: ${fmtBRL(v)}</span>`);
+        }
+      }
+    });
+
+    let instSum = 0;
+    budgetState.inst.forEach(it => {
+      const startAbs = monthIdxAbs(it.startYear, it.startMonth);
+      const endAbs = monthIdxAbs(it.endYear, it.endMonth);
+      if (curAbs >= startAbs && curAbs <= endAbs) {
+        const v = parseFloat(it.val) || 0;
+        const totalQty = endAbs - startAbs + 1;
+        const curNum = curAbs - startAbs + 1;
+        instSum += v;
+        pills.push(`<span class="installment-pill">${escHtml(it.desc || 'Despesa')} (${curNum}/${totalQty})</span>`);
+      }
+    });
+
+    const free = rec - fixedTotal - instSum - budgetState.metaInv;
+    sumRec += rec;
+    sumDesp += (fixedTotal + instSum);
+    sumInv += budgetState.metaInv;
+    sumFree += free;
+    freeArr.push(free);
+
+    return `
+      <tr>
+        <td><strong>${mName}/${year}</strong></td>
+        <td class="num">${fmtBRL(rec)}${extraSum > 0 ? `<div class="small-hint" style="color:var(--success);font-weight:700;">+${fmtBRL(extraSum)} extra</div>` : ''}</td>
+        <td class="num">${fmtBRL(fixedTotal)}</td>
+        <td class="num">${fmtBRL(instSum)}</td>
+        <td class="num">${fmtBRL(budgetState.metaInv)}</td>
+        <td class="num ${free >= 0 ? 'pos' : 'neg'}">${fmtBRL(free)}</td>
+        <td>${pills.join('') || '<span class="small-hint">—</span>'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  $('budTableBody').innerHTML = rows;
+  $('budKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Receita Anual (${year})</div>
+      <div class="kpi-value">${fmtBRL(sumRec)}</div>
+      <div class="kpi-sub">Fixa + extras + 13º</div>
+    </div>
+    <div class="kpi-card danger-box">
+      <div class="kpi-label">Despesas Anuais (${year})</div>
+      <div class="kpi-value">${fmtBRL(sumDesp)}</div>
+      <div class="kpi-sub">Fixas + cartão/prazo</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Investido no Ano (${year})</div>
+      <div class="kpi-value">${fmtBRL(sumInv)}</div>
+      <div class="kpi-sub">${fmtBRL(budgetState.metaInv)}/mês</div>
+    </div>
+    <div class="kpi-card ${sumFree >= 0 ? 'winner' : 'danger-box'}">
+      <div class="kpi-label">Disponível Total (${year})</div>
+      <div class="kpi-value ${sumFree >= 0 ? 'pos' : 'neg'}">${fmtBRL(sumFree)}</div>
+      <div class="kpi-sub">Média: ${fmtBRL(sumFree / 12)}/mês</div>
+    </div>
+  `;
+
+  drawBudgetBarChart(freeArr);
+}
+
+function drawBudgetBarChart(values) {
+  const svg = $('budChart');
+  const W = 860, H = 220, padL = 70, padR = 16, padT = 18, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxAbs = Math.max(500, ...values.map(v => Math.abs(v)));
+  const hasNeg = values.some(v => v < 0);
+  const zeroY = hasNeg ? padT + ph * 0.55 : padT + ph;
+  const scale = hasNeg ? (ph * 0.45) / maxAbs : ph / maxAbs;
+
+  const bw = pw / 12 * 0.66;
+  const step = pw / 12;
+  let content = `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.5"/>`;
+
+  values.forEach((v, i) => {
+    const cx = padL + i * step + step / 2;
+    const h = Math.abs(v) * scale;
+    const y = v >= 0 ? zeroY - h : zeroY;
+    const col = v >= 0 ? '#059669' : '#dc2626';
+    content += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${Math.max(2, h)}" rx="4" fill="${col}" opacity="0.9"/>`;
+    content += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#475569">${MONTHS_PT[i].slice(0, 3)}</text>`;
+    const lblY = v >= 0 ? Math.max(12, y - 4) : Math.min(H - 22, y + h + 11);
+    content += `<text x="${cx}" y="${lblY}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}">${v >= 1000 || v <= -1000 ? fmtNum(v / 1000, 1) + 'k' : fmtNum(v, 0)}</text>`;
+  });
+  svg.innerHTML = content;
+}
+
+function exportBudgetJson() {
+  const blob = new Blob([JSON.stringify(budgetState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `orcamento-${budgetState.ano || 2026}.json`;
+  a.click();
+  showToast('JSON exportado com sucesso!');
+}
+
+function triggerImportJson() { $('importJsonFile').click(); }
+
+function importBudgetJson(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.fixed) && Array.isArray(parsed.inst)) {
+        budgetState = normalizeBudgetState(parsed);
+        localStorage.setItem('sim2026_budget', JSON.stringify(budgetState));
+        initBudget();
+        showToast('Orçamento importado!');
+      } else {
+        showToast('Arquivo JSON inválido.');
+      }
+    } catch { showToast('Arquivo JSON inválido.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetBudgetDefaults() {
+  budgetState = normalizeBudgetState(DEFAULT_BUDGET);
+  localStorage.setItem('sim2026_budget', JSON.stringify(budgetState));
+  initBudget();
+  showToast('Orçamento restaurado para o padrão.');
+}
+
+/* ==================== BOOT ==================== */
+window.addEventListener('DOMContentLoaded', () => {
+  initFab();
+  initBudget();
+  calcTab1();
+  calcTab2();
+  calcTab4();
+  calcTab5Rates();
+  calcTab5Currency();
+  calcTab5Units();
+  calcTab5Percent();
+  calcTab6();
+  renderTacfHistory();
+
+  const savedTab = localStorage.getItem('sim2026_activeTab');
+  if (savedTab && $(savedTab)) switchTab(savedTab);
+});
+
+/* ==================== PWA: SERVICE WORKER & INSTALL ==================== */
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = $('btnInstallApp');
+  if (btn) btn.classList.add('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = $('btnInstallApp');
+  if (btn) btn.classList.remove('show');
+  showToast('App instalado com sucesso!');
+});
+
+async function installPwaApp() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const btn = $('btnInstallApp');
+  if (btn) btn.classList.remove('show');
+}
+</script>
+</body>
+</html>
