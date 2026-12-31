@@ -524,6 +524,9 @@
         <p>Planejamento financeiro completo, orçamento mensal de janeiro a dezembro, utilitários e avaliação física militar (NSCA 54-3/2026).</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-chip" onclick="exportFullBackup()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);">Backup Completo</button>
+        <button type="button" class="btn-chip" onclick="triggerImportFullBackup()" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.3);">Restaurar Backup</button>
+        <input type="file" id="importFullBackupFile" accept=".json" style="display:none;" onchange="importFullBackup(event)" />
         <button type="button" id="btnInstallApp" class="btn-install" onclick="installPwaApp()">Instalar App</button>
         <span class="badge-ref">Base: Dezembro / 2026</span>
       </div>
@@ -735,6 +738,10 @@
       <div>
         <h3 id="finVerdictTitle">—</h3>
         <p id="finVerdictSub">—</p>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-action btn-success" onclick="sendFinToBudget('sac')">Enviar SAC → Dinheiro Livre</button>
+        <button type="button" class="btn-action" onclick="sendFinToBudget('price')">Enviar Price → Dinheiro Livre</button>
       </div>
     </div>
 
@@ -954,6 +961,9 @@
     </div>
 
     <div class="grid-4" id="vehKpis"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+      <button type="button" class="btn-action btn-success" onclick="sendVehToBudget()">Enviar Custo Mensal (Caixa) → Dinheiro Livre</button>
+    </div>
 
     <div class="card" style="margin-top:16px;">
       <div class="card-title">Financiar vs Comprar à Vista (Investindo a Diferença)</div>
@@ -1100,21 +1110,39 @@
           <span class="small-hint" id="tacfBracketLabel">Faixa: 26–29 anos</span>
         </div>
         <div class="field">
-          <label for="tacfRun">Corrida 12 min (metros)</label>
-          <input type="number" id="tacfRun" class="highlight-input" value="2400" min="0" max="5000" step="50" oninput="calcTab6()" />
+          <label for="tacfHeight">Altura / Estatura (cm)</label>
+          <input type="number" id="tacfHeight" class="highlight-input" value="175" min="130" max="220" step="1" oninput="calcTab6()" />
+          <span class="small-hint" id="tacfHeightBracketLabel">Faixa estatura: 172–175 cm</span>
+        </div>
+        <div class="field">
+          <label for="tacfWeight">Peso (kg)</label>
+          <input type="number" id="tacfWeight" class="highlight-input" value="76" min="30" max="200" step="0.1" oninput="calcTab6()" />
+          <span class="small-hint" id="tacfImcHint">IMC: —</span>
+        </div>
+        <div class="field">
+          <label for="tacfWaist">Circunferência Abdominal / Cintura (cm)</label>
+          <input type="number" id="tacfWaist" class="highlight-input" value="88" min="50" max="160" step="0.5" oninput="calcTab6()" />
+          <span class="small-hint">OIC 01 — medida no ponto mais estreito entre última costela e crista ilíaca.</span>
         </div>
         <div class="field">
           <label for="tacfPush">Flexão de Braço (reps)</label>
           <input type="number" id="tacfPush" class="highlight-input" value="32" min="0" max="120" step="1" oninput="calcTab6()" />
+          <span class="small-hint">OIC 02 — resistência membros superiores.</span>
         </div>
         <div class="field">
-          <label for="tacfSit">Abdominal / Flexão Tronco (reps)</label>
+          <label for="tacfSit">Abdominal / FTC (reps)</label>
           <input type="number" id="tacfSit" class="highlight-input" value="40" min="0" max="120" step="1" oninput="calcTab6()" />
+          <span class="small-hint">OIC 03 — flexão do tronco sobre as coxas.</span>
+        </div>
+        <div class="field">
+          <label for="tacfRun">Corrida 12 min (metros)</label>
+          <input type="number" id="tacfRun" class="highlight-input" value="2400" min="0" max="5000" step="50" oninput="calcTab6()" />
+          <span class="small-hint">OIC 04 — capacidade aeróbica.</span>
         </div>
       </div>
 
       <div class="note-box">
-        Referência baseada no padrão clássico FAB (Corrida 12 min, Flexão de Braço e Abdominal) por sexo e faixa etária. Os limites mínimos exibidos abaixo são de referência e podem ser conferidos diretamente com o anexo vigente da <strong>NSCA 54-3/2026</strong>.
+        <strong>Conforme NSCA 54-3 (FAB):</strong> a nota final (0–100 pts) é o somatório dos <strong>4 OICs</strong>: <strong>OIC 01</strong> (Circunferência da Cintura × Estatura), <strong>OIC 02</strong> (Flexão de Braços), <strong>OIC 03</strong> (Abdominal/FTC) e <strong>OIC 04</strong> (Corrida 12 min). Conceito global: <strong>E</strong> (90–100) • <strong>MB</strong> (70–89,9) • <strong>B</strong> (40–69,9) • <strong>S</strong> (20–39,9) • <strong>I</strong> (0–19,9). Obter conceito <strong>I</strong> em <em>qualquer um</em> dos 4 OICs resulta em <strong>NÃO APTO</strong>. O <strong>IMC</strong> é calculado e exibido para acompanhamento de saúde (não pontua isoladamente na NSCA 54-3). Você pode editar qualquer valor da tabela abaixo caso seu anexo tenha ajuste específico.
       </div>
     </div>
 
@@ -1129,25 +1157,30 @@
       </div>
     </div>
 
-    <div class="grid-3" id="tacfCards"></div>
+    <div class="grid-4" id="tacfCards"></div>
+    <div id="tacfImcCard" style="margin-top:12px;"></div>
 
     <div class="card" style="margin-top:16px;">
-      <div class="card-title">Tabela de Referência para sua Faixa Etária & Sexo</div>
+      <div class="card-title">
+        <span>Tabela de Referência Editável (Sua Faixa Etária, Estatura & Sexo)</span>
+        <button type="button" class="btn-chip" onclick="resetTacfOverrides()">Restaurar Tabela Padrão</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Prova</th>
-              <th class="num">I (&lt; 40 pts)</th>
-              <th class="num">R (Mín. 40 pts)</th>
-              <th class="num">B (60 pts)</th>
-              <th class="num">MB (80 pts)</th>
-              <th class="num">E (100 pts)</th>
+              <th>OIC / Prova</th>
+              <th class="num">I (Não Apto)</th>
+              <th class="num">S (5 pts)</th>
+              <th class="num">B (10 pts)</th>
+              <th class="num">MB (17,5 pts)</th>
+              <th class="num">E (25 pts)</th>
             </tr>
           </thead>
           <tbody id="tacfRefTable"></tbody>
         </table>
       </div>
+      <span class="small-hint">Dica: altere os valores acima diretamente se desejar ajustar para o anexo exato da sua unidade; as alterações ficam salvas automaticamente no aparelho.</span>
     </div>
 
     <div class="card">
@@ -1386,7 +1419,13 @@
     <div class="card">
       <div class="card-title">
         <span>Simulador CDB de Resgate Rápido (Tipo Caixinha do Nubank)</span>
-        <button type="button" class="btn-chip" onclick="useDebtSpareInCdb()">Usar Sobra Mensal das Dívidas</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="check-row" style="margin-top:0;font-size:0.78rem;">
+            <input type="checkbox" id="cdbSyncCdi" checked onchange="onToggleCdbSync()" />
+            Sincronizar CDI da Aba 1
+          </label>
+          <button type="button" class="btn-chip" onclick="useDebtSpareInCdb()">Usar Sobra Mensal das Dívidas</button>
+        </div>
       </div>
 
       <div class="form-grid">
@@ -1611,6 +1650,17 @@ function calcTab1() {
   drawLineChart('invChart', 'invChartLegend', months, results.filter(r => ['cdb2', 'lci', 'ipca', 'poup'].includes(r.key)).map(r => ({
     label: r.name, color: r.color, data: r.netSeries
   })));
+
+  // Sincroniza taxa CDI com a Aba 9 (Caixinha CDB) quando ativado
+  const syncEl = $('cdbSyncCdi');
+  if (syncEl && syncEl.checked && typeof debtsState !== 'undefined' && $('cdbRateCdi')) {
+    if (debtsState.cdb.rateCdi !== cdiAA) {
+      debtsState.cdb.rateCdi = cdiAA;
+      $('cdbRateCdi').value = cdiAA;
+      localStorage.setItem('sim2026_debts', JSON.stringify(debtsState));
+      if (typeof calcTab9 === 'function') calcTab9();
+    }
+  }
 }
 
 function drawLineChart(svgId, legendId, months, datasets) {
@@ -1783,6 +1833,16 @@ function calcTab2() {
     `;
   }
   $('finTableBody').innerHTML = rows;
+  window._lastFinSacFirst = sacPmt[0] || 0;
+  window._lastFinPriceFirst = pricePmt[0] || 0;
+}
+
+function sendFinToBudget(type) {
+  const amt = type === 'price' ? (window._lastFinPriceFirst || 0) : (window._lastFinSacFirst || 0);
+  const label = type === 'price' ? 'Financiamento Imobiliário (Price)' : 'Financiamento Imobiliário (SAC)';
+  upsertFixedExpense(label, amt, 'Moradia');
+  switchTab('tab7');
+  showToast(`${label} (${fmtBRL(amt)}) enviado para Dinheiro Livre!`);
 }
 
 /* ==================== TAB 3: SALÁRIO FAB ==================== */
@@ -2005,6 +2065,7 @@ function calcTab4() {
 
   const desembolsoMes = fuelMes + ipvaMes + segMes + licMes + manutMes + extrasMes;
   const tcoTotalMes = desembolsoMes + deprecMes;
+  window._lastVehCashMes = desembolsoMes;
 
   $('vehKpis').innerHTML = `
     <div class="kpi-card primary-box">
@@ -2059,6 +2120,13 @@ function calcTab4() {
       <div class="kpi-sub">${oppGain > totalJuros ? 'Financiar supera rendimento!' : 'À vista compensa mais!'}</div>
     </div>
   `;
+}
+
+function sendVehToBudget() {
+  const amt = window._lastVehCashMes || 0;
+  upsertFixedExpense('Veículo (Custo Mensal)', amt, 'Transporte');
+  switchTab('tab7');
+  showToast(`Custo mensal do veículo (${fmtBRL(amt)}) enviado para Dinheiro Livre!`);
 }
 
 /* ==================== TAB 5: CONVERSÕES ==================== */
@@ -2117,8 +2185,25 @@ function calcTab5Percent() {
   `;
 }
 
-/* ==================== TAB 6: TACF 2026 ==================== */
-// Padrão de referência FAB (M/F) por faixa etária: [R(40), B(60), MB(80), E(100)]
+/* ==================== TAB 6: TACF 2026 (NSCA 54-3) ==================== */
+// OIC 01 — Circunferência da Cintura (cm) por sexo e faixa de estatura: [S_max, B_max, MB_max, E_max]
+// Valores >= I_min (99,0 M / 90,0 F) resultam em I (Não Apto) conforme NSCA 54-3.
+const TACF_WAIST_TABLES = {
+  M: [
+    { minH: 0,   maxH: 166, label: '≤ 166 cm',     iMin: 99.0, thr: [98.5, 90.0, 86.5, 84.5] },
+    { minH: 167, maxH: 171, label: '167–171 cm',   iMin: 99.0, thr: [98.5, 91.0, 87.5, 85.0] },
+    { minH: 172, maxH: 175, label: '172–175 cm',   iMin: 99.0, thr: [98.5, 92.0, 88.5, 86.5] },
+    { minH: 176, maxH: 180, label: '176–180 cm',   iMin: 99.0, thr: [98.5, 93.0, 89.5, 87.5] },
+    { minH: 181, maxH: 300, label: '≥ 181 cm',     iMin: 99.0, thr: [98.5, 94.0, 90.5, 88.5] }
+  ],
+  F: [
+    { minH: 0,   maxH: 161, label: '≤ 161 cm',     iMin: 90.0, thr: [89.5, 85.0, 82.0, 80.5] },
+    { minH: 162, maxH: 166, label: '162–166 cm',   iMin: 90.0, thr: [89.5, 86.0, 84.0, 82.5] },
+    { minH: 167, maxH: 300, label: '≥ 167 cm',     iMin: 90.0, thr: [89.5, 87.0, 85.0, 83.5] }
+  ]
+};
+
+// Padrão de referência FAB (M/F) por faixa etária: [S(5), B(10), MB(17.5), E(25)]
 const TACF_TABLES = {
   M: [
     { min: 17, max: 21, label: '17–21', run: [2200, 2400, 2600, 2800], push: [26, 32, 38, 44], sit: [36, 42, 48, 54] },
@@ -2144,69 +2229,197 @@ const TACF_TABLES = {
   ]
 };
 
+let tacfOverrides = JSON.parse(localStorage.getItem('sim2026_tacfOverrides') || '{}');
+
+function getEffectiveThresholds(sex, ageRow, waistRow) {
+  const key = `${sex}_${ageRow.label}`;
+  const wKey = `W_${sex}_${waistRow.label}`;
+  const ov = tacfOverrides[key] || {};
+  const wOv = tacfOverrides[wKey] || {};
+  return {
+    key,
+    wKey,
+    waist: Array.isArray(wOv.thr) ? wOv.thr : [...waistRow.thr],
+    iMin: typeof wOv.iMin === 'number' ? wOv.iMin : waistRow.iMin,
+    push: Array.isArray(ov.push) ? ov.push : [...ageRow.push],
+    sit: Array.isArray(ov.sit) ? ov.sit : [...ageRow.sit],
+    run: Array.isArray(ov.run) ? ov.run : [...ageRow.run]
+  };
+}
+
+function setTacfOverride(kind, idx, rawVal) {
+  const num = parseFloat(rawVal);
+  if (!isFinite(num)) return;
+  const sex = $('tacfSex').value;
+  const age = Math.max(17, Math.min(99, Math.round(val('tacfAge') || 25)));
+  const height = Math.max(130, Math.min(220, Math.round(val('tacfHeight') || 175)));
+  const ageRow = TACF_TABLES[sex].find(r => age >= r.min && age <= r.max) || TACF_TABLES[sex][0];
+  const waistRow = TACF_WAIST_TABLES[sex].find(r => height >= r.minH && height <= r.maxH) || TACF_WAIST_TABLES[sex][0];
+  const eff = getEffectiveThresholds(sex, ageRow, waistRow);
+
+  if (kind === 'waist') {
+    if (!tacfOverrides[eff.wKey]) tacfOverrides[eff.wKey] = { iMin: eff.iMin, thr: [...eff.waist] };
+    tacfOverrides[eff.wKey].thr[idx] = num;
+    if (idx === 0) tacfOverrides[eff.wKey].iMin = +(num + 0.5).toFixed(1);
+  } else {
+    if (!tacfOverrides[eff.key]) tacfOverrides[eff.key] = { push: [...eff.push], sit: [...eff.sit], run: [...eff.run] };
+    tacfOverrides[eff.key][kind][idx] = num;
+  }
+  localStorage.setItem('sim2026_tacfOverrides', JSON.stringify(tacfOverrides));
+  calcTab6();
+}
+
+function resetTacfOverrides() {
+  tacfOverrides = {};
+  localStorage.removeItem('sim2026_tacfOverrides');
+  calcTab6();
+  showToast('Tabela de referência TACF restaurada para o padrão!');
+}
+
 function scoreTacf(valInput, thr) {
-  if (valInput >= thr[3]) return { pts: 100, conc: 'E', next: null };
-  if (valInput >= thr[2]) return { pts: 80, conc: 'MB', next: { label: 'E', target: thr[3] } };
-  if (valInput >= thr[1]) return { pts: 60, conc: 'B', next: { label: 'MB', target: thr[2] } };
-  if (valInput >= thr[0]) return { pts: 40, conc: 'R', next: { label: 'B', target: thr[1] } };
-  return { pts: 0, conc: 'I', next: { label: 'R (mínimo)', target: thr[0] } };
+  if (valInput >= thr[3]) return { pts: 25, conc: 'E', next: null };
+  if (valInput >= thr[2]) return { pts: 17.5, conc: 'MB', next: { label: 'E', target: thr[3] } };
+  if (valInput >= thr[1]) return { pts: 10, conc: 'B', next: { label: 'MB', target: thr[2] } };
+  if (valInput >= thr[0]) return { pts: 5, conc: 'S', next: { label: 'B', target: thr[1] } };
+  return { pts: 0, conc: 'I', next: { label: 'S (mínimo)', target: thr[0] } };
+}
+
+function scoreWaist(waistCm, thr) {
+  // Menor circunferência = melhor conceito: thr = [S_max, B_max, MB_max, E_max]
+  if (waistCm <= thr[3]) return { pts: 25, conc: 'E', next: null };
+  if (waistCm <= thr[2]) return { pts: 17.5, conc: 'MB', next: { label: 'E', target: thr[3] } };
+  if (waistCm <= thr[1]) return { pts: 10, conc: 'B', next: { label: 'MB', target: thr[2] } };
+  if (waistCm <= thr[0]) return { pts: 5, conc: 'S', next: { label: 'B', target: thr[1] } };
+  return { pts: 0, conc: 'I', next: { label: 'S (mínimo)', target: thr[0] } };
 }
 
 function getConceitoLabel(pts) {
   if (pts >= 90) return 'E (Excelente)';
-  if (pts >= 75) return 'MB (Muito Bom)';
-  if (pts >= 55) return 'B (Bom)';
-  if (pts >= 40) return 'R (Regular)';
-  return 'I (Insuficiente)';
+  if (pts >= 70) return 'MB (Muito Bom)';
+  if (pts >= 40) return 'B (Bom)';
+  if (pts >= 20) return 'S (Satisfatório)';
+  return 'I (Insatisfatório)';
+}
+
+function getImcInfo(weightKg, heightCm) {
+  const hM = heightCm / 100;
+  const imc = hM > 0 ? weightKg / (hM * hM) : 0;
+  if (imc < 18.5) return { imc, label: 'Abaixo do peso', cls: 'warn-box' };
+  if (imc < 25) return { imc, label: 'Peso normal', cls: 'winner' };
+  if (imc < 30) return { imc, label: 'Sobrepeso', cls: 'warn-box' };
+  if (imc < 35) return { imc, label: 'Obesidade grau I', cls: 'danger-box' };
+  if (imc < 40) return { imc, label: 'Obesidade grau II', cls: 'danger-box' };
+  return { imc, label: 'Obesidade grau III', cls: 'danger-box' };
 }
 
 function calcTab6() {
   const sex = $('tacfSex').value;
   const age = Math.max(17, Math.min(99, Math.round(val('tacfAge') || 25)));
-  const row = TACF_TABLES[sex].find(r => age >= r.min && age <= r.max) || TACF_TABLES[sex][0];
-  $('tacfBracketLabel').textContent = `Faixa: ${row.label} anos (${sex === 'M' ? 'Masculino' : 'Feminino'})`;
+  const height = Math.max(130, Math.min(220, Math.round(val('tacfHeight') || 175)));
+  const weight = Math.max(30, Math.min(250, val('tacfWeight') || 70));
+  const waist = Math.max(40, Math.min(200, val('tacfWaist') || 85));
+
+  const ageRow = TACF_TABLES[sex].find(r => age >= r.min && age <= r.max) || TACF_TABLES[sex][0];
+  const waistRow = TACF_WAIST_TABLES[sex].find(r => height >= r.minH && height <= r.maxH) || TACF_WAIST_TABLES[sex][0];
+  const eff = getEffectiveThresholds(sex, ageRow, waistRow);
+
+  $('tacfBracketLabel').textContent = `Faixa: ${ageRow.label} anos (${sex === 'M' ? 'Masculino' : 'Feminino'})`;
+  $('tacfHeightBracketLabel').textContent = `Faixa estatura: ${waistRow.label}`;
+
+  const imcInfo = getImcInfo(weight, height);
+  $('tacfImcHint').textContent = `IMC: ${fmtNum(imcInfo.imc, 1)} kg/m² (${imcInfo.label})`;
 
   const runV = Math.max(0, val('tacfRun'));
   const pushV = Math.max(0, val('tacfPush'));
   const sitV = Math.max(0, val('tacfSit'));
 
-  const sRun = scoreTacf(runV, row.run);
-  const sPush = scoreTacf(pushV, row.push);
-  const sSit = scoreTacf(sitV, row.sit);
+  const sWaist = scoreWaist(waist, eff.waist);
+  const sPush = scoreTacf(pushV, eff.push);
+  const sSit = scoreTacf(sitV, eff.sit);
+  const sRun = scoreTacf(runV, eff.run);
 
-  const apto = sRun.pts >= 40 && sPush.pts >= 40 && sSit.pts >= 40;
-  const avg = (sRun.pts + sPush.pts + sSit.pts) / 3;
-  const conceito = apto ? getConceitoLabel(avg) : 'I (Insuficiente)';
+  const allOk = sWaist.pts >= 5 && sPush.pts >= 5 && sSit.pts >= 5 && sRun.pts >= 5;
+  const totalPts = sWaist.pts + sPush.pts + sSit.pts + sRun.pts;
+  const apto = allOk && totalPts >= 20;
+  const conceito = apto ? getConceitoLabel(totalPts) : 'I (Insatisfatório)';
 
   const banner = $('tacfVerdict');
   banner.classList.toggle('fail', !apto);
-  $('tacfVerdictTitle').textContent = apto ? `APTO — Grau Médio: ${fmtNum(avg, 1)} pts` : `INAPTO — Abaixo do índice mínimo em pelo menos uma prova`;
+  $('tacfVerdictTitle').textContent = apto
+    ? `APTO — Grau Final: ${fmtNum(totalPts, 1)} / 100 pts`
+    : `NÃO APTO — Grau Final: ${fmtNum(totalPts, 1)} pts (mínimo S em todos os 4 OICs)`;
   $('tacfVerdictSub').textContent = apto
-    ? 'Todos os índices mínimos atingidos para sua faixa etária e sexo.'
-    : 'Alcance pelo menos o conceito R (40 pts) em todas as três provas para aprovação.';
+    ? 'Todos os 4 OICs (Cintura, Flexão, Abdominal e Corrida) atingiram no mínimo o conceito S.'
+    : 'Reprovado por ficar com conceito I em pelo menos um dos OICs (verifique os cartões em vermelho abaixo).';
   $('tacfConceitoBadge').textContent = apto ? conceito.split(' ')[0] : 'I';
   $('tacfConceitoBadge').style.color = apto ? '#065f46' : '#991b1b';
 
-  const cardHtml = (title, unit, v, s) => `
-    <div class="kpi-card ${s.pts >= 80 ? 'winner' : s.pts >= 40 ? 'primary-box' : 'danger-box'}">
+  const cardHtml = (title, unit, v, s, isMax) => `
+    <div class="kpi-card ${s.pts >= 17.5 ? 'winner' : s.pts >= 5 ? 'primary-box' : 'danger-box'}">
       <div class="kpi-label">${title}</div>
-      <div class="kpi-value">${v} ${unit} — ${s.conc} (${s.pts} pts)</div>
-      <div class="kpi-sub">${s.next ? `Faltam ${Math.max(0, s.next.target - v)} ${unit} para ${s.next.label}` : 'Pontuação máxima atingida!'}</div>
-      <div class="prog-bar"><div class="prog-fill" style="width:${s.pts}%;background:${s.pts >= 40 ? '#059669' : '#dc2626'};"></div></div>
+      <div class="kpi-value" style="font-size:1.12rem;">${fmtNum(v, unit === 'cm' ? 1 : 0)} ${unit} — ${s.conc} (${fmtNum(s.pts, 1)} pts)</div>
+      <div class="kpi-sub">${s.next ? (isMax ? `Reduza ${fmtNum(Math.max(0, v - s.next.target), 1)} ${unit} para ${s.next.label}` : `Faltam ${fmtNum(Math.max(0, s.next.target - v), 0)} ${unit} para ${s.next.label}`) : 'Pontuação máxima atingida!'}</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${(s.pts / 25) * 100}%;background:${s.pts >= 5 ? '#059669' : '#dc2626'};"></div></div>
     </div>
   `;
-  $('tacfCards').innerHTML =
-    cardHtml('Corrida 12 min', 'm', runV, sRun) +
-    cardHtml('Flexão de Braço', 'reps', pushV, sPush) +
-    cardHtml('Abdominal', 'reps', sitV, sSit);
 
-  $('tacfRefTable').innerHTML = `
-    <tr><td><strong>Corrida 12 min (m)</strong></td><td class="num">&lt; ${row.run[0]}</td><td class="num">${row.run[0]}</td><td class="num">${row.run[1]}</td><td class="num">${row.run[2]}</td><td class="num">${row.run[3]}</td></tr>
-    <tr><td><strong>Flexão de Braço (reps)</strong></td><td class="num">&lt; ${row.push[0]}</td><td class="num">${row.push[0]}</td><td class="num">${row.push[1]}</td><td class="num">${row.push[2]}</td><td class="num">${row.push[3]}</td></tr>
-    <tr><td><strong>Abdominal (reps)</strong></td><td class="num">&lt; ${row.sit[0]}</td><td class="num">${row.sit[0]}</td><td class="num">${row.sit[1]}</td><td class="num">${row.sit[2]}</td><td class="num">${row.sit[3]}</td></tr>
+  $('tacfCards').innerHTML =
+    cardHtml('OIC 01 — Cintura / Estatura', 'cm', waist, sWaist, true) +
+    cardHtml('OIC 02 — Flexão de Braço', 'reps', pushV, sPush, false) +
+    cardHtml('OIC 03 — Abdominal (FTC)', 'reps', sitV, sSit, false) +
+    cardHtml('OIC 04 — Corrida 12 min', 'm', runV, sRun, false);
+
+  const rce = height > 0 ? waist / height : 0;
+  $('tacfImcCard').innerHTML = `
+    <div class="kpi-card ${imcInfo.cls}" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div class="kpi-label">Indicadores Antropométricos (Acompanhamento de Saúde)</div>
+        <div class="kpi-value" style="font-size:1.15rem;">IMC: ${fmtNum(imcInfo.imc, 1)} kg/m² — ${imcInfo.label}</div>
+        <div class="kpi-sub">Peso: ${fmtNum(weight, 1)} kg • Altura: ${height} cm • Razão Cintura/Estatura: ${fmtNum(rce, 2)} (ideal saúde: &lt; 0,50)</div>
+      </div>
+      <span class="pay-chip">Informativo (não pontua isoladamente na NSCA 54-3)</span>
+    </div>
   `;
 
-  return { sex, age, runV, pushV, sitV, avg, apto };
+  const inpCell = (kind, idx, valNum, step = 1) =>
+    `<input type="number" value="${valNum}" step="${step}" style="width:72px;padding:4px 6px;text-align:right;border:1px solid var(--border);border-radius:6px;font-weight:700;" onchange="setTacfOverride('${kind}', ${idx}, this.value)" />`;
+
+  $('tacfRefTable').innerHTML = `
+    <tr>
+      <td><strong>OIC 01 — Cintura (cm)</strong> <span class="small-hint">[${waistRow.label}]</span></td>
+      <td class="num">&ge; ${fmtNum(eff.iMin, 1)}</td>
+      <td class="num">&le; ${inpCell('waist', 0, eff.waist[0], 0.5)}</td>
+      <td class="num">&le; ${inpCell('waist', 1, eff.waist[1], 0.5)}</td>
+      <td class="num">&le; ${inpCell('waist', 2, eff.waist[2], 0.5)}</td>
+      <td class="num">&le; ${inpCell('waist', 3, eff.waist[3], 0.5)}</td>
+    </tr>
+    <tr>
+      <td><strong>OIC 02 — Flexão (reps)</strong></td>
+      <td class="num">&lt; ${eff.push[0]}</td>
+      <td class="num">${inpCell('push', 0, eff.push[0], 1)}</td>
+      <td class="num">${inpCell('push', 1, eff.push[1], 1)}</td>
+      <td class="num">${inpCell('push', 2, eff.push[2], 1)}</td>
+      <td class="num">${inpCell('push', 3, eff.push[3], 1)}</td>
+    </tr>
+    <tr>
+      <td><strong>OIC 03 — Abdominal (reps)</strong></td>
+      <td class="num">&lt; ${eff.sit[0]}</td>
+      <td class="num">${inpCell('sit', 0, eff.sit[0], 1)}</td>
+      <td class="num">${inpCell('sit', 1, eff.sit[1], 1)}</td>
+      <td class="num">${inpCell('sit', 2, eff.sit[2], 1)}</td>
+      <td class="num">${inpCell('sit', 3, eff.sit[3], 1)}</td>
+    </tr>
+    <tr>
+      <td><strong>OIC 04 — Corrida 12 min (m)</strong></td>
+      <td class="num">&lt; ${eff.run[0]}</td>
+      <td class="num">${inpCell('run', 0, eff.run[0], 10)}</td>
+      <td class="num">${inpCell('run', 1, eff.run[1], 10)}</td>
+      <td class="num">${inpCell('run', 2, eff.run[2], 10)}</td>
+      <td class="num">${inpCell('run', 3, eff.run[3], 10)}</td>
+    </tr>
+  `;
+
+  return { sex, age, height, weight, imc: +imcInfo.imc.toFixed(1), waist, runV, pushV, sitV, avg: totalPts, conceito: apto ? conceito.split(' ')[0] : 'I', apto };
 }
 
 function saveTacfHistory() {
@@ -2232,12 +2445,12 @@ function renderTacfHistory() {
   $('tacfHistBody').innerHTML = hist.map(h => `
     <tr>
       <td>${h.date}</td>
-      <td>${h.sex === 'M' ? 'Masc' : 'Fem'}, ${h.age}a</td>
+      <td>${h.sex === 'M' ? 'Masc' : 'Fem'}, ${h.age}a${h.waist ? ` • Cint. ${h.waist}cm` : ''}${h.imc ? ` • IMC ${h.imc}` : ''}</td>
       <td class="num">${h.runV} m</td>
       <td class="num">${h.pushV}</td>
       <td class="num">${h.sitV}</td>
-      <td class="num"><strong>${fmtNum(h.avg, 1)}</strong></td>
-      <td class="${h.apto ? 'pos' : 'neg'}">${h.apto ? 'APTO' : 'INAPTO'}</td>
+      <td class="num"><strong>${fmtNum(h.avg, 1)}</strong>${h.conceito ? ` (${h.conceito})` : ''}</td>
+      <td class="${h.apto ? 'pos' : 'neg'}">${h.apto ? 'APTO' : 'NÃO APTO'}</td>
     </tr>
   `).join('');
 }
@@ -2395,8 +2608,23 @@ function renderExtras() {
   `).join('') || '<div class="small-hint">Nenhuma receita extra cadastrada. Clique em "+ Receita Extra" para adicionar em um mês específico.</div>';
 }
 
+const BUDGET_CATEGORIES = ['Geral', 'Moradia', 'Alimentação', 'Transporte', 'Cartão', 'Lazer', 'Saúde', 'Outros'];
+
+function upsertFixedExpense(desc, amount, category = 'Geral') {
+  const cleanVal = Math.max(0, +(parseFloat(amount) || 0).toFixed(2));
+  const idx = budgetState.fixed.findIndex(f => String(f.desc).toLowerCase() === String(desc).toLowerCase());
+  if (idx >= 0) {
+    budgetState.fixed[idx].val = cleanVal;
+    budgetState.fixed[idx].cat = category;
+  } else {
+    budgetState.fixed.push({ desc, val: cleanVal, cat: category });
+  }
+  renderFixed();
+  saveAndCalcTab7();
+}
+
 function addFixedExpense() {
-  budgetState.fixed.push({ desc: 'Nova Despesa', val: 0 });
+  budgetState.fixed.push({ desc: 'Nova Despesa', val: 0, cat: 'Geral' });
   renderFixed();
   saveAndCalcTab7();
 }
@@ -2414,9 +2642,12 @@ function updateFixed(i, k, v) {
 
 function renderFixed() {
   $('budFixedList').innerHTML = budgetState.fixed.map((f, i) => `
-    <div class="custom-item simple-item">
+    <div class="custom-item" style="grid-template-columns:1.6fr 0.9fr 1fr auto;">
       <input type="text" value="${escHtml(f.desc)}" placeholder="Descrição" oninput="updateFixed(${i}, 'desc', this.value)" />
       <input type="number" value="${f.val}" step="10" placeholder="R$" oninput="updateFixed(${i}, 'val', this.value)" />
+      <select onchange="updateFixed(${i}, 'cat', this.value)" aria-label="Categoria">
+        ${BUDGET_CATEGORIES.map(c => `<option value="${c}" ${(f.cat || 'Geral') === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
       <button type="button" class="btn-danger" onclick="removeFixed(${i})">✕</button>
     </div>
   `).join('') || '<div class="small-hint">Nenhuma despesa fixa cadastrada.</div>';
@@ -2426,6 +2657,7 @@ function addInstallment() {
   budgetState.inst.push({
     desc: 'Nova Despesa',
     val: 200,
+    cat: 'Cartão',
     startMonth: 1,
     startYear: budgetState.ano,
     endMonth: 3,
@@ -2433,6 +2665,17 @@ function addInstallment() {
   });
   renderInst();
   saveAndCalcTab7();
+}
+
+function extendInstMonth(i) {
+  const it = budgetState.inst[i];
+  if (!it) return;
+  const endAbs = monthIdxAbs(it.endYear, it.endMonth) + 1;
+  it.endYear = Math.floor(endAbs / 12);
+  it.endMonth = (endAbs % 12) + 1;
+  renderInst();
+  saveAndCalcTab7();
+  showToast(`"${it.desc}" estendida até ${MONTHS_PT[it.endMonth - 1].slice(0, 3)}/${it.endYear}`);
 }
 
 function removeInst(i) {
@@ -2494,6 +2737,10 @@ function renderInst() {
           </select>
           <input type="number" value="${it.endYear}" min="2020" max="2099" step="1" aria-label="Ano de encerramento" oninput="updateInst(${i}, 'endYear', this.value)" />
           <span class="count-pill" id="instCount_${i}">${qty === 1 ? '1 mês' : qty + 'x'}</span>
+          <select aria-label="Categoria" onchange="updateInst(${i}, 'cat', this.value)" style="grid-column:span 3;">
+            ${BUDGET_CATEGORIES.map(c => `<option value="${c}" ${(it.cat || 'Cartão') === c ? 'selected' : ''}>Categoria: ${c}</option>`).join('')}
+          </select>
+          <button type="button" class="btn-chip" onclick="extendInstMonth(${i})" style="grid-column:span 3;" title="Estender término em +1 mês">+1 mês</button>
         </div>
       </div>
     `;
@@ -3287,14 +3534,124 @@ function importDebtsJson(e) {
   e.target.value = '';
 }
 
+function onToggleCdbSync() {
+  const syncEl = $('cdbSyncCdi');
+  if (syncEl && syncEl.checked && $('rateCDI')) {
+    const cdi = Math.max(0, val('rateCDI'));
+    debtsState.cdb.rateCdi = cdi;
+    $('cdbRateCdi').value = cdi;
+    localStorage.setItem('sim2026_debts', JSON.stringify(debtsState));
+    calcTab9();
+    showToast(`CDI sincronizado com a Aba 1 (${fmtPct(cdi, 2)} a.a.)!`);
+  }
+}
+
+/* ==================== PERSISTÊNCIA GLOBAL (ABAS 1-6) & BACKUP COMPLETO ==================== */
+const PERSIST_TABS = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5', 'tab6'];
+
+function saveFormInputs() {
+  const data = {};
+  PERSIST_TABS.forEach(tabId => {
+    const section = $(tabId);
+    if (!section) return;
+    section.querySelectorAll('input[id], select[id]').forEach(el => {
+      data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+  });
+  localStorage.setItem('sim2026_inputs', JSON.stringify(data));
+}
+
+function restoreFormInputs() {
+  const raw = JSON.parse(localStorage.getItem('sim2026_inputs') || 'null');
+  if (!raw || typeof raw !== 'object') return;
+  Object.entries(raw).forEach(([id, v]) => {
+    const el = $(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = Boolean(v);
+    else el.value = v;
+  });
+}
+
+function bindAutoPersist() {
+  PERSIST_TABS.forEach(tabId => {
+    const section = $(tabId);
+    if (!section) return;
+    section.addEventListener('input', saveFormInputs);
+    section.addEventListener('change', saveFormInputs);
+  });
+}
+
+function exportFullBackup() {
+  saveFormInputs();
+  const payload = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    inputs: JSON.parse(localStorage.getItem('sim2026_inputs') || '{}'),
+    fabCustom: JSON.parse(localStorage.getItem('sim2026_fabCustom') || '[]'),
+    tacfHist: JSON.parse(localStorage.getItem('sim2026_tacfHist') || '[]'),
+    tacfOverrides: JSON.parse(localStorage.getItem('sim2026_tacfOverrides') || '{}'),
+    budget: budgetState,
+    projects: projectsState,
+    debts: debtsState
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup-simulador-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('Backup completo exportado!');
+}
+
+function triggerImportFullBackup() { $('importFullBackupFile').click(); }
+
+function importFullBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const p = JSON.parse(reader.result);
+      if (!p || typeof p !== 'object') throw new Error('invalid');
+      if (p.inputs && typeof p.inputs === 'object') localStorage.setItem('sim2026_inputs', JSON.stringify(p.inputs));
+      if (Array.isArray(p.fabCustom)) { fabCustomItems = p.fabCustom; localStorage.setItem('sim2026_fabCustom', JSON.stringify(fabCustomItems)); }
+      if (Array.isArray(p.tacfHist)) localStorage.setItem('sim2026_tacfHist', JSON.stringify(p.tacfHist));
+      if (p.tacfOverrides && typeof p.tacfOverrides === 'object') { tacfOverrides = p.tacfOverrides; localStorage.setItem('sim2026_tacfOverrides', JSON.stringify(tacfOverrides)); }
+      if (p.budget) { budgetState = normalizeBudgetState(p.budget); localStorage.setItem('sim2026_budget', JSON.stringify(budgetState)); }
+      if (p.projects) { projectsState = normalizeProjectsState(p.projects); saveProjects(); }
+      if (p.debts) { debtsState = normalizeDebtsState(p.debts); localStorage.setItem('sim2026_debts', JSON.stringify(debtsState)); }
+      restoreFormInputs();
+      renderFabCustom();
+      initBudget();
+      initProjects();
+      initDebts();
+      calcTab1();
+      calcTab2();
+      calcTab3();
+      calcTab4();
+      calcTab5Rates();
+      calcTab5Currency();
+      calcTab5Units();
+      calcTab5Percent();
+      calcTab6();
+      renderTacfHistory();
+      showToast('Backup completo restaurado!');
+    } catch { showToast('Arquivo de backup inválido.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
 /* ==================== BOOT ==================== */
 window.addEventListener('DOMContentLoaded', () => {
   initFab();
+  restoreFormInputs();
+  renderFabCustom();
   initBudget();
   initProjects();
   initDebts();
   calcTab1();
   calcTab2();
+  calcTab3();
   calcTab4();
   calcTab5Rates();
   calcTab5Currency();
@@ -3302,6 +3659,7 @@ window.addEventListener('DOMContentLoaded', () => {
   calcTab5Percent();
   calcTab6();
   renderTacfHistory();
+  bindAutoPersist();
 
   const savedTab = localStorage.getItem('sim2026_activeTab');
   if (savedTab && $(savedTab)) switchTab(savedTab);
