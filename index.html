@@ -93,7 +93,7 @@
     /* Navigation Tabs */
     .tabs-bar {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin: -16px auto 20px;
       position: relative;
@@ -454,18 +454,59 @@
     }
     .toast.show { opacity: 1; }
 
+    .custom-item.project-item-row {
+      grid-template-columns: 2fr 1fr 1.2fr 1fr auto;
+    }
+    .custom-item.debt-item-row {
+      grid-template-columns: 1.9fr 1fr 1fr 0.75fr auto auto;
+    }
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .proj-card {
+      background: var(--surface-alt);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .proj-card:hover { border-color: var(--primary-light); }
+    .proj-card.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 41, 74, 0.12);
+    }
+    .proj-card.over { border-color: #fca5a5; }
+    .proj-card-name { font-size: 0.94rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+    .proj-card-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; justify-content: space-between; gap: 6px; }
+    .pay-chip {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin: 2px 6px 2px 0;
+    }
+
     /* Responsive Mobile */
     @media (max-width: 1120px) {
-      .tabs-bar { grid-template-columns: repeat(4, 1fr); }
+      .tabs-bar { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 900px) {
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .tabs-bar { grid-template-columns: 1fr; margin-top: 12px; }
-      .tab-btn { padding: 12px; font-size: 0.9rem; }
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); margin-top: 12px; }
+      .tab-btn { padding: 11px 6px; font-size: 0.82rem; }
       .field input, .field select, .custom-item input, .custom-item select { font-size: 16px; }
-      .custom-item, .custom-item.simple-item, .custom-item.extra-item, .custom-item.expense-item { grid-template-columns: 1fr; }
+      .custom-item, .custom-item.simple-item, .custom-item.extra-item, .custom-item.expense-item, .custom-item.project-item-row, .custom-item.debt-item-row { grid-template-columns: 1fr; }
       .expense-item-dates { grid-template-columns: 1fr 1fr; }
       .expense-item-dates .date-sep { grid-column: 1 / -1; text-align: left; }
       .expense-item-dates .count-pill { grid-column: 1 / -1; }
@@ -500,6 +541,8 @@
     <button type="button" class="tab-btn" data-tab="tab5" onclick="switchTab('tab5')">5. Conversões</button>
     <button type="button" class="tab-btn" data-tab="tab6" onclick="switchTab('tab6')">6. TACF 2026</button>
     <button type="button" class="tab-btn" data-tab="tab7" onclick="switchTab('tab7')">7. Dinheiro Livre</button>
+    <button type="button" class="tab-btn" data-tab="tab8" onclick="switchTab('tab8')">8. Projetos</button>
+    <button type="button" class="tab-btn" data-tab="tab9" onclick="switchTab('tab9')">9. Dívidas & CDB</button>
   </nav>
 
   <!-- ==================== TAB 1: INVESTIMENTOS ==================== -->
@@ -1233,6 +1276,155 @@
           </thead>
           <tbody id="budTableBody"></tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 8: PROJETOS ==================== -->
+  <section id="tab8" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Meus Projetos & Controle de Gastos</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-action btn-success" onclick="createProject()">+ Novo Projeto</button>
+          <button type="button" class="btn-chip" onclick="exportProjectsJson()">Exportar JSON</button>
+          <button type="button" class="btn-chip" onclick="triggerImportProjectsJson()">Importar JSON</button>
+          <input type="file" id="importProjectsFile" accept=".json" style="display:none;" onchange="importProjectsJson(event)" />
+        </div>
+      </div>
+      <div class="proj-grid" id="projListGrid"></div>
+      <div class="note-box" id="projGlobalSummary"></div>
+    </div>
+
+    <div class="card" id="projDetailCard">
+      <div class="card-title">
+        <span id="projActiveHeading">Projeto Selecionado</span>
+        <button type="button" class="btn-danger" onclick="deleteActiveProject()">Excluir Projeto</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="projNameInput">Nome do Projeto</label>
+          <input type="text" id="projNameInput" class="highlight-input" placeholder="Ex.: Reforma Quarto, Setup PC, Moto" oninput="updateActiveProjectMeta()" />
+        </div>
+        <div class="field">
+          <label for="projBudgetInput">Orçamento Total (R$)</label>
+          <input type="number" id="projBudgetInput" min="0" step="50" oninput="updateActiveProjectMeta()" />
+        </div>
+      </div>
+
+      <div class="grid-4" id="projKpis" style="margin-top:14px;"></div>
+
+      <div style="margin-top:10px;">
+        <div class="prog-bar" style="height:12px;">
+          <div class="prog-fill" id="projProgressFill" style="width:0%;"></div>
+        </div>
+      </div>
+
+      <hr class="section-divider" />
+
+      <div class="card-title" style="border-bottom:none;padding-bottom:0;margin-bottom:8px;">
+        <span>Partes / Itens Comprados</span>
+        <button type="button" class="btn-action" onclick="addProjectItem()">+ Adicionar Item</button>
+      </div>
+      <div id="projItemsList"></div>
+      <span class="small-hint">Todos os projetos e itens são salvos automaticamente no aparelho. Use Exportar/Importar JSON para backup ou passar entre PC e celular.</span>
+
+      <hr class="section-divider" />
+      <div style="font-size:0.82rem;font-weight:700;color:var(--primary);margin-bottom:6px;">Resumo por Forma de Pagamento</div>
+      <div id="projPaymentSummary"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 9: DÍVIDAS & CDB ==================== -->
+  <section id="tab9" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Planejamento de Quitação de Dívidas</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-action" onclick="addDebt()">+ Adicionar Dívida</button>
+          <button type="button" class="btn-chip" onclick="exportDebtsJson()">Exportar JSON</button>
+          <button type="button" class="btn-chip" onclick="triggerImportDebtsJson()">Importar JSON</button>
+          <input type="file" id="importDebtsFile" accept=".json" style="display:none;" onchange="importDebtsJson(event)" />
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label for="debtRefMonth">Mês de Referência (Hoje)</label>
+          <select id="debtRefMonth" onchange="saveAndCalcTab9()"></select>
+        </div>
+        <div class="field">
+          <label for="debtRefYear">Ano de Referência</label>
+          <input type="number" id="debtRefYear" min="2020" max="2099" step="1" oninput="saveAndCalcTab9()" />
+        </div>
+        <div class="field">
+          <label for="debtMonthlyPlan">Quanto consigo abater / guardar (R$/mês)</label>
+          <input type="number" id="debtMonthlyPlan" class="highlight-input" min="0" step="50" oninput="saveAndCalcTab9()" />
+          <span class="small-hint">Valor total mensal destinado a quitar dívidas ou formar reserva.</span>
+        </div>
+      </div>
+
+      <div id="debtList"></div>
+      <div class="grid-4" id="debtKpis" style="margin-top:14px;"></div>
+
+      <div class="table-wrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês / Ano</th>
+              <th class="num">Total de Parcelas</th>
+              <th class="num">Diferença (Plano − Parcelas)</th>
+              <th>Dívidas Ativas / Encerrando</th>
+            </tr>
+          </thead>
+          <tbody id="debtTimelineBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Simulador CDB de Resgate Rápido (Tipo Caixinha do Nubank)</span>
+        <button type="button" class="btn-chip" onclick="useDebtSpareInCdb()">Usar Sobra Mensal das Dívidas</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="cdbInitial">Saldo Inicial na Caixinha (R$)</label>
+          <input type="number" id="cdbInitial" value="0" min="0" step="100" oninput="saveAndCalcTab9()" />
+        </div>
+        <div class="field">
+          <label for="cdbMonthly">Guardar por Mês (R$)</label>
+          <input type="number" id="cdbMonthly" class="highlight-input" value="500" min="0" step="50" oninput="saveAndCalcTab9()" />
+        </div>
+        <div class="field">
+          <label for="cdbPctCdi">Rendimento (% do CDI)</label>
+          <input type="number" id="cdbPctCdi" value="100" min="0" max="200" step="1" oninput="saveAndCalcTab9()" />
+        </div>
+        <div class="field">
+          <label for="cdbRateCdi">Taxa CDI (% a.a.)</label>
+          <input type="number" id="cdbRateCdi" value="13.15" min="0" step="0.05" oninput="saveAndCalcTab9()" />
+        </div>
+        <div class="field">
+          <label for="cdbTargetMonth">Verificar em — Mês</label>
+          <select id="cdbTargetMonth" onchange="saveAndCalcTab9()"></select>
+        </div>
+        <div class="field">
+          <label for="cdbTargetYear">Verificar em — Ano</label>
+          <input type="number" id="cdbTargetYear" value="2028" min="2020" max="2099" step="1" oninput="saveAndCalcTab9()" />
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Cálculo realista:</strong> considera juros compostos mensais equivalentes ao CDI informado e aplica automaticamente o <strong>IR regressivo</strong> sobre o rendimento (até 180d: 22,5% | 181–360d: 20% | 361–720d: 17,5% | acima de 720d: 15%).
+      </div>
+
+      <div class="grid-4" id="cdbKpis" style="margin-top:14px;"></div>
+
+      <div class="chart-box">
+        <div class="legend-row" id="cdbChartLegend"></div>
+        <svg id="cdbChart" viewBox="0 0 860 230" style="width:100%;height:auto;display:block;"></svg>
       </div>
     </div>
   </section>
@@ -2488,10 +2680,619 @@ function resetBudgetDefaults() {
   showToast('Orçamento restaurado para o padrão.');
 }
 
+/* ==================== TAB 8: PROJETOS ==================== */
+const PAYMENT_METHODS = [
+  'Pix',
+  'Dinheiro',
+  'Débito',
+  'Cartão de Crédito',
+  'Cartão Parcelado',
+  'Boleto',
+  'Financiamento',
+  'Outro'
+];
+
+const DEFAULT_PROJECTS = {
+  activeId: 'proj-exemplo-1',
+  items: [
+    {
+      id: 'proj-exemplo-1',
+      name: 'Projeto Exemplo (Setup)',
+      budget: 5000,
+      expenses: [
+        { desc: 'Monitor 27"', price: 1450, payment: 'Cartão Parcelado', date: '2026-12-31' },
+        { desc: 'Teclado Mecânico', price: 320, payment: 'Pix', date: '2026-12-31' }
+      ]
+    }
+  ]
+};
+
+function normalizeProjectsState(raw) {
+  if (!raw || !Array.isArray(raw.items)) return JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+  const items = raw.items.map((p, idx) => ({
+    id: String(p.id || ('proj-' + Date.now() + '-' + idx)),
+    name: String(p.name ?? 'Novo Projeto'),
+    budget: Math.max(0, parseFloat(p.budget) || 0),
+    expenses: Array.isArray(p.expenses) ? p.expenses.map(ex => ({
+      desc: String(ex.desc ?? ''),
+      price: Math.max(0, parseFloat(ex.price) || 0),
+      payment: PAYMENT_METHODS.includes(ex.payment) ? ex.payment : 'Pix',
+      date: String(ex.date ?? '')
+    })) : []
+  }));
+  const activeId = items.some(p => p.id === raw.activeId) ? raw.activeId : (items[0] ? items[0].id : null);
+  return { activeId, items };
+}
+
+let projectsState = normalizeProjectsState(JSON.parse(localStorage.getItem('sim2026_projects') || 'null'));
+
+function saveProjects() {
+  localStorage.setItem('sim2026_projects', JSON.stringify(projectsState));
+}
+
+function getActiveProject() {
+  return projectsState.items.find(p => p.id === projectsState.activeId) || projectsState.items[0] || null;
+}
+
+function initProjects() {
+  renderProjectsList();
+  renderActiveProject();
+}
+
+function createProject() {
+  const newProj = {
+    id: 'proj-' + Date.now(),
+    name: `Projeto ${projectsState.items.length + 1}`,
+    budget: 2000,
+    expenses: []
+  };
+  projectsState.items.push(newProj);
+  projectsState.activeId = newProj.id;
+  saveProjects();
+  renderProjectsList();
+  renderActiveProject();
+  showToast('Novo projeto criado!');
+}
+
+function selectProject(id) {
+  projectsState.activeId = id;
+  saveProjects();
+  renderProjectsList();
+  renderActiveProject();
+}
+
+function deleteActiveProject() {
+  const p = getActiveProject();
+  if (!p) return;
+  if (!confirm(`Excluir o projeto "${p.name}" e todos os seus itens?`)) return;
+  projectsState.items = projectsState.items.filter(x => x.id !== p.id);
+  projectsState.activeId = projectsState.items[0] ? projectsState.items[0].id : null;
+  saveProjects();
+  renderProjectsList();
+  renderActiveProject();
+  showToast('Projeto excluído.');
+}
+
+function updateActiveProjectMeta() {
+  const p = getActiveProject();
+  if (!p) return;
+  p.name = $('projNameInput').value;
+  p.budget = Math.max(0, parseFloat($('projBudgetInput').value) || 0);
+  saveProjects();
+  renderProjectsList();
+  renderProjectMetrics();
+}
+
+function addProjectItem() {
+  const p = getActiveProject();
+  if (!p) return;
+  const today = new Date().toISOString().slice(0, 10);
+  p.expenses.push({ desc: '', price: 0, payment: 'Pix', date: today });
+  saveProjects();
+  renderProjectItems();
+  renderProjectMetrics();
+  renderProjectsList();
+}
+
+function removeProjectItem(idx) {
+  const p = getActiveProject();
+  if (!p) return;
+  p.expenses.splice(idx, 1);
+  saveProjects();
+  renderProjectItems();
+  renderProjectMetrics();
+  renderProjectsList();
+}
+
+function updateProjectItem(idx, key, value) {
+  const p = getActiveProject();
+  if (!p || !p.expenses[idx]) return;
+  p.expenses[idx][key] = key === 'price' ? Math.max(0, parseFloat(value) || 0) : value;
+  saveProjects();
+  renderProjectMetrics();
+  renderProjectsList();
+}
+
+function renderProjectsList() {
+  const grid = $('projListGrid');
+  if (!projectsState.items.length) {
+    grid.innerHTML = '<div class="small-hint">Nenhum projeto criado ainda. Clique em "+ Novo Projeto" para começar.</div>';
+    $('projGlobalSummary').innerHTML = '<strong>Resumo geral:</strong> 0 projetos cadastrados.';
+    return;
+  }
+
+  let totalBudget = 0, totalSpent = 0;
+  grid.innerHTML = projectsState.items.map(p => {
+    const spent = p.expenses.reduce((s, e) => s + (parseFloat(e.price) || 0), 0);
+    const pct = p.budget > 0 ? (spent / p.budget) * 100 : (spent > 0 ? 100 : 0);
+    const over = p.budget > 0 && spent > p.budget;
+    const active = p.id === projectsState.activeId;
+    totalBudget += p.budget;
+    totalSpent += spent;
+    return `
+      <div class="proj-card ${active ? 'active' : ''} ${over ? 'over' : ''}" onclick="selectProject('${escHtml(p.id)}')">
+        <div class="proj-card-name">${escHtml(p.name || 'Sem nome')}</div>
+        <div class="proj-card-meta">
+          <span>Gasto: <strong>${fmtBRL(spent)}</strong></span>
+          <span>Meta: ${fmtBRL(p.budget)}</span>
+        </div>
+        <div class="prog-bar" style="height:7px;">
+          <div class="prog-fill" style="width:${Math.min(100, pct)}%;background:${over ? '#dc2626' : '#059669'};"></div>
+        </div>
+        <div class="small-hint" style="margin-top:4px;color:${over ? 'var(--danger)' : 'var(--text-muted)'};">
+          ${p.expenses.length} ${p.expenses.length === 1 ? 'item' : 'itens'} • ${over ? 'Acima do orçamento!' : `${fmtPct(pct, 0)} usado`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const globalRem = totalBudget - totalSpent;
+  $('projGlobalSummary').innerHTML =
+    `<strong>Resumo de todos os projetos (${projectsState.items.length}):</strong> Orçamento total ${fmtBRL(totalBudget)} | Gasto total ${fmtBRL(totalSpent)} | Saldo geral <strong style="color:${globalRem >= 0 ? 'var(--success)' : 'var(--danger)'};">${fmtBRL(globalRem)}</strong>.`;
+}
+
+function renderActiveProject() {
+  const p = getActiveProject();
+  const card = $('projDetailCard');
+  if (!p) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  $('projNameInput').value = p.name;
+  $('projBudgetInput').value = p.budget;
+  renderProjectItems();
+  renderProjectMetrics();
+}
+
+function renderProjectItems() {
+  const p = getActiveProject();
+  if (!p) return;
+  $('projItemsList').innerHTML = p.expenses.map((ex, i) => `
+    <div class="custom-item project-item-row">
+      <input type="text" value="${escHtml(ex.desc)}" placeholder="Peça / Parte / Descrição" oninput="updateProjectItem(${i}, 'desc', this.value)" />
+      <input type="number" value="${ex.price}" min="0" step="10" placeholder="Preço (R$)" oninput="updateProjectItem(${i}, 'price', this.value)" />
+      <select onchange="updateProjectItem(${i}, 'payment', this.value)" aria-label="Forma de pagamento">
+        ${PAYMENT_METHODS.map(pm => `<option value="${pm}" ${ex.payment === pm ? 'selected' : ''}>${pm}</option>`).join('')}
+      </select>
+      <input type="date" value="${escHtml(ex.date)}" oninput="updateProjectItem(${i}, 'date', this.value)" aria-label="Data da compra" />
+      <button type="button" class="btn-danger" onclick="removeProjectItem(${i})">✕</button>
+    </div>
+  `).join('') || '<div class="small-hint">Nenhum item comprado neste projeto ainda. Clique em "+ Adicionar Item".</div>';
+}
+
+function renderProjectMetrics() {
+  const p = getActiveProject();
+  if (!p) return;
+  $('projActiveHeading').textContent = `Detalhes: ${p.name || 'Projeto sem nome'}`;
+  const spent = p.expenses.reduce((s, e) => s + (parseFloat(e.price) || 0), 0);
+  const rem = p.budget - spent;
+  const pct = p.budget > 0 ? (spent / p.budget) * 100 : (spent > 0 ? 100 : 0);
+  const over = p.budget > 0 && spent > p.budget;
+
+  $('projKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Orçamento Definido</div>
+      <div class="kpi-value">${fmtBRL(p.budget)}</div>
+      <div class="kpi-sub">${p.expenses.length} ${p.expenses.length === 1 ? 'item' : 'itens'}</div>
+    </div>
+    <div class="kpi-card ${over ? 'danger-box' : ''}">
+      <div class="kpi-label">Total Gasto</div>
+      <div class="kpi-value ${over ? 'neg' : ''}">${fmtBRL(spent)}</div>
+      <div class="kpi-sub">Soma de todas as partes</div>
+    </div>
+    <div class="kpi-card ${rem >= 0 ? 'winner' : 'danger-box'}">
+      <div class="kpi-label">${rem >= 0 ? 'Saldo Restante' : 'Estourou o Orçamento'}</div>
+      <div class="kpi-value ${rem >= 0 ? 'pos' : 'neg'}">${fmtBRL(rem)}</div>
+      <div class="kpi-sub">${rem >= 0 ? 'Disponível para gastar' : 'Acima do planejado'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">% Utilizado</div>
+      <div class="kpi-value ${over ? 'neg' : ''}">${fmtPct(pct, 1)}</div>
+      <div class="kpi-sub">Do orçamento</div>
+    </div>
+  `;
+
+  const fill = $('projProgressFill');
+  fill.style.width = `${Math.min(100, pct)}%`;
+  fill.style.background = over ? '#dc2626' : (pct > 85 ? '#d97706' : '#059669');
+
+  const byPay = {};
+  p.expenses.forEach(ex => {
+    const key = ex.payment || 'Outro';
+    byPay[key] = (byPay[key] || 0) + (parseFloat(ex.price) || 0);
+  });
+  const entries = Object.entries(byPay).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  $('projPaymentSummary').innerHTML = entries.length
+    ? entries.map(([pm, total]) => `<span class="pay-chip">${escHtml(pm)}: ${fmtBRL(total)}</span>`).join('')
+    : '<span class="small-hint">Nenhum gasto registrado ainda.</span>';
+}
+
+function exportProjectsJson() {
+  const blob = new Blob([JSON.stringify(projectsState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'projetos-simulador.json';
+  a.click();
+  showToast('Projetos exportados!');
+}
+
+function triggerImportProjectsJson() { $('importProjectsFile').click(); }
+
+function importProjectsJson(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.items)) {
+        projectsState = normalizeProjectsState(parsed);
+        saveProjects();
+        initProjects();
+        showToast('Projetos importados!');
+      } else {
+        showToast('Arquivo JSON inválido.');
+      }
+    } catch { showToast('Arquivo JSON inválido.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ==================== TAB 9: DÍVIDAS & CDB (CAIXINHA) ==================== */
+const DEFAULT_DEBTS = {
+  refMonth: 12,
+  refYear: 2026,
+  monthlyPlan: 1800,
+  debts: [
+    { desc: 'Cartão Parcelado (Ex.)', monthly: 650, endMonth: 5, endYear: 2027 },
+    { desc: 'Financiamento / Empréstimo (Ex.)', monthly: 550, endMonth: 11, endYear: 2027 }
+  ],
+  cdb: {
+    initial: 0,
+    monthly: 600,
+    pctCdi: 100,
+    rateCdi: 13.15,
+    targetMonth: 12,
+    targetYear: 2027
+  }
+};
+
+function normalizeDebtsState(raw) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+  if (!raw || typeof raw !== 'object') return base;
+  const refMonth = Math.max(1, Math.min(12, parseInt(raw.refMonth, 10) || base.refMonth));
+  const refYear = Math.max(2020, Math.min(2099, parseInt(raw.refYear, 10) || base.refYear));
+  const debts = Array.isArray(raw.debts) ? raw.debts.map(d => ({
+    desc: String(d.desc ?? ''),
+    monthly: Math.max(0, parseFloat(d.monthly) || 0),
+    endMonth: Math.max(1, Math.min(12, parseInt(d.endMonth, 10) || refMonth)),
+    endYear: Math.max(2020, Math.min(2099, parseInt(d.endYear, 10) || refYear))
+  })) : base.debts;
+  const cdbRaw = raw.cdb || {};
+  return {
+    refMonth,
+    refYear,
+    monthlyPlan: Math.max(0, parseFloat(raw.monthlyPlan) || 0),
+    debts,
+    cdb: {
+      initial: Math.max(0, parseFloat(cdbRaw.initial) || 0),
+      monthly: Math.max(0, parseFloat(cdbRaw.monthly) || 0),
+      pctCdi: Math.max(0, parseFloat(cdbRaw.pctCdi ?? 100) || 0),
+      rateCdi: Math.max(0, parseFloat(cdbRaw.rateCdi ?? 13.15) || 0),
+      targetMonth: Math.max(1, Math.min(12, parseInt(cdbRaw.targetMonth, 10) || 12)),
+      targetYear: Math.max(2020, Math.min(2099, parseInt(cdbRaw.targetYear, 10) || (refYear + 1)))
+    }
+  };
+}
+
+let debtsState = normalizeDebtsState(JSON.parse(localStorage.getItem('sim2026_debts') || 'null'));
+
+function initDebts() {
+  const monthOpts = MONTHS_PT.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+  $('debtRefMonth').innerHTML = monthOpts;
+  $('cdbTargetMonth').innerHTML = monthOpts;
+
+  $('debtRefMonth').value = debtsState.refMonth;
+  $('debtRefYear').value = debtsState.refYear;
+  $('debtMonthlyPlan').value = debtsState.monthlyPlan;
+
+  $('cdbInitial').value = debtsState.cdb.initial;
+  $('cdbMonthly').value = debtsState.cdb.monthly;
+  $('cdbPctCdi').value = debtsState.cdb.pctCdi;
+  $('cdbRateCdi').value = debtsState.cdb.rateCdi;
+  $('cdbTargetMonth').value = debtsState.cdb.targetMonth;
+  $('cdbTargetYear').value = debtsState.cdb.targetYear;
+
+  renderDebtsList();
+  calcTab9();
+}
+
+function addDebt() {
+  debtsState.debts.push({
+    desc: 'Nova Dívida',
+    monthly: 300,
+    endMonth: debtsState.refMonth,
+    endYear: debtsState.refYear + 1
+  });
+  renderDebtsList();
+  saveAndCalcTab9();
+}
+
+function removeDebt(i) {
+  debtsState.debts.splice(i, 1);
+  renderDebtsList();
+  saveAndCalcTab9();
+}
+
+function updateDebt(i, key, v) {
+  const d = debtsState.debts[i];
+  if (!d) return;
+  if (key === 'desc') d.desc = v;
+  else if (key === 'monthly') d.monthly = Math.max(0, parseFloat(v) || 0);
+  else if (key === 'endMonth') d.endMonth = Math.max(1, Math.min(12, parseInt(v, 10) || 1));
+  else if (key === 'endYear') {
+    const yr = parseInt(v, 10);
+    if (!yr || yr < 2020 || yr > 2099) return;
+    d.endYear = yr;
+  }
+  const remEl = $('debtRem_' + i);
+  if (remEl) {
+    const refAbs = monthIdxAbs(debtsState.refYear, debtsState.refMonth);
+    const endAbs = monthIdxAbs(d.endYear, d.endMonth);
+    const remMonths = endAbs >= refAbs ? (endAbs - refAbs + 1) : 0;
+    remEl.textContent = remMonths > 0 ? `${remMonths}m • ${fmtBRL(remMonths * d.monthly)}` : 'Quitada';
+  }
+  localStorage.setItem('sim2026_debts', JSON.stringify(debtsState));
+  calcTab9();
+}
+
+function renderDebtsList() {
+  const refAbs = monthIdxAbs(debtsState.refYear, debtsState.refMonth);
+  $('debtList').innerHTML = debtsState.debts.map((d, i) => {
+    const endAbs = monthIdxAbs(d.endYear, d.endMonth);
+    const remMonths = endAbs >= refAbs ? (endAbs - refAbs + 1) : 0;
+    return `
+      <div class="custom-item debt-item-row">
+        <input type="text" value="${escHtml(d.desc)}" placeholder="Nome da dívida" oninput="updateDebt(${i}, 'desc', this.value)" />
+        <input type="number" value="${d.monthly}" min="0" step="10" placeholder="Valor/mês (R$)" oninput="updateDebt(${i}, 'monthly', this.value)" />
+        <select onchange="updateDebt(${i}, 'endMonth', this.value)" aria-label="Mês de término">
+          ${MONTHS_PT.map((m, idx) => `<option value="${idx + 1}" ${Number(d.endMonth) === idx + 1 ? 'selected' : ''}>Até: ${m.slice(0, 3)}</option>`).join('')}
+        </select>
+        <input type="number" value="${d.endYear}" min="2020" max="2099" step="1" aria-label="Ano de término" oninput="updateDebt(${i}, 'endYear', this.value)" />
+        <span class="count-pill" id="debtRem_${i}">${remMonths > 0 ? `${remMonths}m • ${fmtBRL(remMonths * d.monthly)}` : 'Quitada'}</span>
+        <button type="button" class="btn-danger" onclick="removeDebt(${i})">✕</button>
+      </div>
+    `;
+  }).join('') || '<div class="small-hint">Nenhuma dívida cadastrada. Clique em "+ Adicionar Dívida".</div>';
+}
+
+function saveAndCalcTab9() {
+  debtsState.refMonth = Math.max(1, Math.min(12, parseInt($('debtRefMonth').value, 10) || 12));
+  const rYr = parseInt($('debtRefYear').value, 10);
+  if (rYr >= 2020 && rYr <= 2099) debtsState.refYear = rYr;
+  debtsState.monthlyPlan = Math.max(0, parseFloat($('debtMonthlyPlan').value) || 0);
+
+  debtsState.cdb.initial = Math.max(0, parseFloat($('cdbInitial').value) || 0);
+  debtsState.cdb.monthly = Math.max(0, parseFloat($('cdbMonthly').value) || 0);
+  debtsState.cdb.pctCdi = Math.max(0, parseFloat($('cdbPctCdi').value) || 0);
+  debtsState.cdb.rateCdi = Math.max(0, parseFloat($('cdbRateCdi').value) || 0);
+  debtsState.cdb.targetMonth = Math.max(1, Math.min(12, parseInt($('cdbTargetMonth').value, 10) || 12));
+  const tYr = parseInt($('cdbTargetYear').value, 10);
+  if (tYr >= 2020 && tYr <= 2099) debtsState.cdb.targetYear = tYr;
+
+  localStorage.setItem('sim2026_debts', JSON.stringify(debtsState));
+  renderDebtsList();
+  calcTab9();
+}
+
+function calcTab9() {
+  const refAbs = monthIdxAbs(debtsState.refYear, debtsState.refMonth);
+  let curMonthDue = 0;
+  let totalRemaining = 0;
+  let maxEndAbs = refAbs - 1;
+
+  debtsState.debts.forEach(d => {
+    const endAbs = monthIdxAbs(d.endYear, d.endMonth);
+    if (endAbs >= refAbs) {
+      const remM = endAbs - refAbs + 1;
+      curMonthDue += d.monthly;
+      totalRemaining += remM * d.monthly;
+      if (endAbs > maxEndAbs) maxEndAbs = endAbs;
+    }
+  });
+
+  const spareNow = debtsState.monthlyPlan - curMonthDue;
+  const endDateLabel = maxEndAbs >= refAbs
+    ? `${MONTHS_PT[maxEndAbs % 12].slice(0, 3)}/${Math.floor(maxEndAbs / 12)}`
+    : 'Sem dívidas ativas';
+  const monthsToFree = maxEndAbs >= refAbs ? (maxEndAbs - refAbs + 1) : 0;
+
+  $('debtKpis').innerHTML = `
+    <div class="kpi-card danger-box">
+      <div class="kpi-label">Parcelas no Mês Atual</div>
+      <div class="kpi-value">${fmtBRL(curMonthDue)}</div>
+      <div class="kpi-sub">${MONTHS_PT[debtsState.refMonth - 1].slice(0, 3)}/${debtsState.refYear}</div>
+    </div>
+    <div class="kpi-card warn-box">
+      <div class="kpi-label">Total Restante</div>
+      <div class="kpi-value">${fmtBRL(totalRemaining)}</div>
+      <div class="kpi-sub">Soma das parcelas pendentes</div>
+    </div>
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Previsão de Quitação</div>
+      <div class="kpi-value">${endDateLabel}</div>
+      <div class="kpi-sub">${monthsToFree > 0 ? `${monthsToFree} ${monthsToFree === 1 ? 'mês' : 'meses'} restantes` : 'Tudo quitado!'}</div>
+    </div>
+    <div class="kpi-card ${spareNow >= 0 ? 'winner' : 'danger-box'}">
+      <div class="kpi-label">${spareNow >= 0 ? 'Sobra p/ Guardar / Abater' : 'Falta no Mês'}</div>
+      <div class="kpi-value ${spareNow >= 0 ? 'pos' : 'neg'}">${fmtBRL(spareNow)}</div>
+      <div class="kpi-sub">Plano: ${fmtBRL(debtsState.monthlyPlan)}/mês</div>
+    </div>
+  `;
+
+  // Timeline (up to 18 months)
+  const timelineMonths = Math.min(18, Math.max(6, monthsToFree));
+  let tRows = '';
+  for (let offset = 0; offset < timelineMonths; offset++) {
+    const absM = refAbs + offset;
+    const yr = Math.floor(absM / 12);
+    const mo = (absM % 12) + 1;
+    let sumM = 0;
+    const pills = [];
+    debtsState.debts.forEach(d => {
+      const endAbs = monthIdxAbs(d.endYear, d.endMonth);
+      if (absM <= endAbs && endAbs >= refAbs) {
+        sumM += d.monthly;
+        const isLast = absM === endAbs;
+        pills.push(
+          isLast
+            ? `<span class="extra-pill">${escHtml(d.desc)} (encerra!)</span>`
+            : `<span class="installment-pill">${escHtml(d.desc)}</span>`
+        );
+      }
+    });
+    const diff = debtsState.monthlyPlan - sumM;
+    tRows += `
+      <tr>
+        <td><strong>${MONTHS_PT[mo - 1].slice(0, 3)}/${yr}</strong></td>
+        <td class="num">${fmtBRL(sumM)}</td>
+        <td class="num ${diff >= 0 ? 'pos' : 'neg'}">${fmtBRL(diff)}</td>
+        <td>${pills.join('') || '<span class="pos" style="font-size:0.78rem;">Livre de dívidas!</span>'}</td>
+      </tr>
+    `;
+  }
+  $('debtTimelineBody').innerHTML = tRows;
+
+  // CDB / Caixinha simulator
+  const targetAbs = monthIdxAbs(debtsState.cdb.targetYear, debtsState.cdb.targetMonth);
+  const months = Math.max(0, targetAbs - refAbs);
+  const effAA = debtsState.cdb.rateCdi * (debtsState.cdb.pctCdi / 100);
+  const rateAM = annualToMonthly(effAA);
+  const irRate = getIRRate(Math.max(1, months));
+
+  const init = debtsState.cdb.initial;
+  const mon = debtsState.cdb.monthly;
+  const principalSeries = [init];
+  const netSeries = [init];
+  let bal = init;
+  for (let m = 1; m <= months; m++) {
+    bal = bal * (1 + rateAM) + mon;
+    const invSoFar = init + mon * m;
+    const grossProfit = Math.max(0, bal - invSoFar);
+    const irSoFar = grossProfit * getIRRate(m);
+    principalSeries.push(invSoFar);
+    netSeries.push(bal - irSoFar);
+  }
+
+  const totalPrincipal = principalSeries[principalSeries.length - 1];
+  const grossFinal = bal;
+  const grossGain = Math.max(0, grossFinal - totalPrincipal);
+  const irFinal = months > 0 ? grossGain * irRate : 0;
+  const netFinal = grossFinal - irFinal;
+  const netGain = netFinal - totalPrincipal;
+  const targetLabel = `${MONTHS_PT[debtsState.cdb.targetMonth - 1]}/${debtsState.cdb.targetYear}`;
+
+  $('cdbKpis').innerHTML = `
+    <div class="kpi-card primary-box">
+      <div class="kpi-label">Prazo até ${MONTHS_PT[debtsState.cdb.targetMonth - 1].slice(0, 3)}/${debtsState.cdb.targetYear}</div>
+      <div class="kpi-value">${months} ${months === 1 ? 'mês' : 'meses'}</div>
+      <div class="kpi-sub">Taxa efetiva: ${fmtPct(effAA, 2)} a.a. (${fmtPct(rateAM * 100, 2)} a.m.)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Guardado</div>
+      <div class="kpi-value">${fmtBRL(totalPrincipal)}</div>
+      <div class="kpi-sub">Inicial + ${months}x ${fmtBRL(mon)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rendimento Líquido</div>
+      <div class="kpi-value pos">+${fmtBRL(netGain)}</div>
+      <div class="kpi-sub">IR (${fmtPct(irRate * 100, 1)}): -${fmtBRL(irFinal)}</div>
+    </div>
+    <div class="kpi-card winner">
+      <div class="kpi-label">Saldo Líquido em ${targetLabel}</div>
+      <div class="kpi-value pos">${fmtBRL(netFinal)}</div>
+      <div class="kpi-sub">Bruto: ${fmtBRL(grossFinal)}</div>
+    </div>
+  `;
+
+  drawLineChart('cdbChart', 'cdbChartLegend', Math.max(1, months), [
+    { label: 'Saldo Líquido (CDB)', color: '#059669', data: netSeries.length > 1 ? netSeries : [init, init] },
+    { label: 'Total Guardado (Sem Juros)', color: '#64748b', data: principalSeries.length > 1 ? principalSeries : [init, init] }
+  ]);
+}
+
+function useDebtSpareInCdb() {
+  const refAbs = monthIdxAbs(debtsState.refYear, debtsState.refMonth);
+  let curMonthDue = 0;
+  debtsState.debts.forEach(d => {
+    if (monthIdxAbs(d.endYear, d.endMonth) >= refAbs) curMonthDue += d.monthly;
+  });
+  const spare = Math.max(0, debtsState.monthlyPlan - curMonthDue);
+  $('cdbMonthly').value = spare.toFixed(2);
+  saveAndCalcTab9();
+  showToast(`Sobra de ${fmtBRL(spare)}/mês aplicada na Caixinha!`);
+}
+
+function exportDebtsJson() {
+  const blob = new Blob([JSON.stringify(debtsState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dividas-caixinha.json';
+  a.click();
+  showToast('Dívidas e Caixinha exportadas!');
+}
+
+function triggerImportDebtsJson() { $('importDebtsFile').click(); }
+
+function importDebtsJson(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && Array.isArray(parsed.debts)) {
+        debtsState = normalizeDebtsState(parsed);
+        localStorage.setItem('sim2026_debts', JSON.stringify(debtsState));
+        initDebts();
+        showToast('Dados de Dívidas importados!');
+      } else {
+        showToast('Arquivo JSON inválido.');
+      }
+    } catch { showToast('Arquivo JSON inválido.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
 /* ==================== BOOT ==================== */
 window.addEventListener('DOMContentLoaded', () => {
   initFab();
   initBudget();
+  initProjects();
+  initDebts();
   calcTab1();
   calcTab2();
   calcTab4();
